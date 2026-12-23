@@ -4,7 +4,7 @@
 export const STUDIO = {
   name: 'Pixev Studio',
   city: 'Erode, Tamil Nadu',
-  whatsapp: '919000000000', // country code + number, digits only
+  whatsapp: '919360989559', // country code + number, digits only
   email: 'hello@pixevstudio.in',
   instagram: 'pixevstudio',
 };
