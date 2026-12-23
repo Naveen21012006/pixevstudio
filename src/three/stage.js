@@ -141,6 +141,8 @@ export function createStage(
     camera.updateProjectionMatrix();
     // Draw at once, or the page shows an empty canvas while a window is being resized.
     if (!visible) return;
+    // Standing still since the last frame is not the same as being slow.
+    if (!raf) last = performance.now();
     cancelAnimationFrame(raf);
     tick(performance.now());
   };
