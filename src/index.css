@@ -89,6 +89,30 @@
     --focus: #fff;
   }
 
+  /* The top of the page takes the colours of the design that is in it. They come from
+     lib/design.js. */
+  .room {
+    --focus: var(--room-text);
+    background: var(--room);
+    color: var(--room-text);
+    transition: background-color 600ms ease;
+  }
+
+  /* The new colour comes over the wall from the design. The words wait for it. */
+  .room .tool {
+    transition: color 200ms ease 200ms;
+  }
+
+  .room-words {
+    transition: color 200ms ease 300ms;
+  }
+
+  @media (min-width: 1024px) {
+    .room-words {
+      transition-delay: 700ms;
+    }
+  }
+
   .heading {
     @apply font-display font-extrabold;
     font-size: clamp(2.5rem, 1.6rem + 3.9vw, 5rem);
@@ -158,13 +182,13 @@
 
   .btn-black {
     --btn-bg: #000;
-    --btn-hover: #4a0613;
+    --btn-hover: var(--room-dark, #4a0613);
     --btn-fg: #fff;
   }
 
   .btn-white {
     --btn-bg: #fff;
-    --btn-hover: #ffd5cf;
+    --btn-hover: var(--room-pale, #ffd5cf);
     --btn-fg: #000;
   }
 
@@ -295,7 +319,8 @@
 }
 
 .piece-stage .piece {
-  box-shadow: 0 calc(1.6 * var(--u)) calc(5 * var(--u)) rgb(74 6 19 / 0.45);
+  box-shadow: 0 calc(1.6 * var(--u)) calc(5 * var(--u))
+    color-mix(in srgb, var(--room-dark, #4a0613) 45%, transparent);
 }
 
 .piece > * {
@@ -416,9 +441,9 @@
 .sample-picture {
   display: block;
   height: 100%;
-  outline: 0 solid #fff;
+  outline: 0 solid var(--room-text);
   outline-offset: 3px;
-  box-shadow: 0 6px 14px rgb(74 6 19 / 0.4);
+  box-shadow: 0 6px 14px color-mix(in srgb, var(--room-dark) 40%, transparent);
   transition: transform 220ms var(--ease-out);
 }
 
@@ -514,7 +539,7 @@ canvas[data-dragging] {
 .tour {
   position: relative;
   height: 430svh;
-  background: #1a0307;
+  background: rgb(var(--night));
 }
 
 .tour-view {
@@ -522,7 +547,7 @@ canvas[data-dragging] {
   top: 4.5rem;
   height: calc(100svh - 4.5rem);
   overflow: hidden;
-  background: #1a0307;
+  background: rgb(var(--night));
   color: #fff;
 }
 
@@ -534,8 +559,8 @@ canvas[data-dragging] {
   pointer-events: none;
   background: linear-gradient(
     0deg,
-    rgb(26 3 7 / 0.96) 8rem,
-    rgb(26 3 7 / 0.88) 13rem,
+    rgb(var(--night) / 0.96) 8rem,
+    rgb(var(--night) / 0.88) 13rem,
     transparent 19rem
   );
 }
@@ -576,11 +601,11 @@ canvas[data-dragging] {
     background:
       linear-gradient(
         90deg,
-        rgb(26 3 7 / 0.95) calc(var(--edge) + var(--dark)),
-        rgb(26 3 7 / 0.84) calc(var(--edge) + var(--dim)),
+        rgb(var(--night) / 0.95) calc(var(--edge) + var(--dark)),
+        rgb(var(--night) / 0.84) calc(var(--edge) + var(--dim)),
         transparent calc(var(--edge) + var(--clear))
       ),
-      linear-gradient(0deg, rgb(26 3 7 / 0.88) 1rem, transparent min(9rem, 20vh));
+      linear-gradient(0deg, rgb(var(--night) / 0.88) 1rem, transparent min(9rem, 20vh));
   }
 
   .tour-words {

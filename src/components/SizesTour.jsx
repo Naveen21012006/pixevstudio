@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
+import { roomStyle } from '../lib/design';
 import { use3D } from '../lib/use3D';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
@@ -161,7 +162,7 @@ export default function SizesTour({ design, onFail }) {
   );
 
   return (
-    <div ref={track} className="tour mt-12 lg:mt-16">
+    <div ref={track} className="tour mt-12 lg:mt-16" style={roomStyle(design.ink)}>
       <div className="tour-view on-dark">
         <canvas
           ref={canvas}
@@ -180,7 +181,7 @@ export default function SizesTour({ design, onFail }) {
               >
                 <h3 className="heading">{name}</h3>
                 <p className="mt-3 text-lg leading-snug lg:text-xl">{text}</p>
-                <p className="mt-2 font-semibold text-blush-deep">{tip}</p>
+                <p className="mt-2 font-semibold text-[var(--room-pale)]">{tip}</p>
               </div>
             ))}
           </div>

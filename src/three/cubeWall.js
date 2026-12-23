@@ -1,19 +1,23 @@
 import * as THREE from 'three';
 import { createCubes, seedOf } from './cubes';
+import { damp } from './stage';
 
 export const PX = 100; // 100 screen pixels = 1 unit on the wall
 
 // The wall of cubes behind the hero, filling the screen. Where there is text, the
 // wall lies flat.
+//   room    its colours, see lib/design.js
 //   quiet   the elements that hold the text
 //   origin  the point the wall builds up from
-export function createCubeWall(stage, { quiet = [], origin = { x: 0, y: 0 } } = {}) {
+export function createCubeWall(stage, { room, quiet = [], origin = { x: 0, y: 0 } }) {
   const { scene, canvas, small } = stage;
   const size = small ? 0.5 : 0.64;
-  const cubes = createCubes(stage, { size, depth: 2.4 });
+  const cubes = createCubes(stage, { size, depth: 2.4, color: room.cube });
   scene.add(cubes.group);
 
-  scene.add(new THREE.HemisphereLight('#fff', '#5c0a16', 0.62));
+  const sky = new THREE.HemisphereLight('#fff', room.ground, 0.62);
+  const ground = { from: sky.groundColor.clone(), to: sky.groundColor.clone(), left: 0 };
+  scene.add(sky);
   const sun = new THREE.DirectionalLight('#fff4f0', 2.05);
   sun.position.set(-4.5, 6.5, 10);
   sun.castShadow = true;
@@ -87,7 +91,18 @@ export function createCubeWall(stage, { quiet = [], origin = { x: 0, y: 0 } } = 
 
   return {
     build,
-    update: cubes.update,
+    update(dt) {
+      ground.left = ground.left > 0.01 ? damp(ground.left, 0, 5, dt) : 0;
+      sky.groundColor.lerpColors(ground.to, ground.from, ground.left);
+      return cubes.update(dt) || ground.left > 0;
+    },
+    // The new colours spread over the wall from its origin.
+    tint(next) {
+      ground.from.copy(sky.groundColor);
+      ground.to.set(next.ground);
+      ground.left = 1;
+      cubes.tint(next.cube, origin);
+    },
     ripple: cubes.ripple,
     hover: cubes.hover,
     leave: cubes.leave,

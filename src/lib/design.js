@@ -10,6 +10,14 @@
 //   brown, umber, gold, leaf   natural in every set: skin and wood, their shadow,
 //                              brass, and leaves
 //   kumkum, coffee             the same in every set
+// room holds the colours of the place around the design, so it changes with it:
+//   page, deep, dark, pale, text   the top of the page: its ground, two darker tones,
+//                                  a light one, and the words on it
+//   cube, ground                   the wall of cubes there, and the light from below
+//   bricks, night, plain, glow, under, edge   the stage further down: its cubes, the
+//                                  dark, the plain walls where the cubes end, and
+//                                  its light from above, below and behind
+// Where a poster hangs, the wall is a little lighter or darker than its sheet.
 const ALWAYS = { kumkum: '#C8102E', coffee: '#5A2A12' };
 
 export const INKS = [
@@ -18,6 +26,11 @@ export const INKS = [
     name: 'White and red',
     bg: '#FFFFFF',
     fg: '#000000',
+    room: {
+      page: '#DC2626', deep: '#A30F22', dark: '#4A0613', pale: '#FFD5CF', text: '#FFFFFF',
+      cube: '#C9161B', ground: '#5C0A16',
+      bricks: '#C9161B', night: '#1A0307', plain: '#8D1015', glow: '#FF7A64', under: '#3A060C', edge: '#FF5746',
+    },
     art: {
       sky: ['#3B0A26', '#7D0F2C', '#CF2229', '#F8664C'],
       sun: '#FFE0B8',
@@ -39,6 +52,11 @@ export const INKS = [
     name: 'Turmeric',
     bg: '#FFC21A',
     fg: '#000000',
+    room: {
+      page: '#FBB01E', deep: '#E39400', dark: '#4A2500', pale: '#FFF0C2', text: '#000000',
+      cube: '#F2A200', ground: '#8A4C00',
+      bricks: '#DD7E00', night: '#1C1002', plain: '#A86400', glow: '#FFC864', under: '#3F2200', edge: '#FFAE3D',
+    },
     art: {
       sky: ['#F59A00', '#FFB91F', '#FFD35C', '#FFEBAE'],
       sun: '#EF4A1D',
@@ -60,6 +78,11 @@ export const INKS = [
     name: 'Rani pink',
     bg: '#C3125E',
     fg: '#FFFFFF',
+    room: {
+      page: '#A81255', deep: '#7C0A3D', dark: '#43041F', pale: '#FFD3E3', text: '#FFFFFF',
+      cube: '#98094A', ground: '#4A0829',
+      bricks: '#F0529A', night: '#1A030E', plain: '#93104A', glow: '#FF7FB0', under: '#3A0620', edge: '#FF5C9C',
+    },
     art: {
       sky: ['#55052F', '#990C4F', '#DE2B78', '#FF86AC'],
       sun: '#FFD9A6',
@@ -81,6 +104,11 @@ export const INKS = [
     name: 'Indigo',
     bg: '#1C29B0',
     fg: '#FFFFFF',
+    room: {
+      page: '#3344E6', deep: '#1C29B0', dark: '#0A0F4A', pale: '#D6DBFF', text: '#FFFFFF',
+      cube: '#2A3AD2', ground: '#0D1660',
+      bricks: '#5566FF', night: '#04061C', plain: '#1D2AA8', glow: '#8A9BFF', under: '#080D42', edge: '#6F84FF',
+    },
     art: {
       sky: ['#0B0F4F', '#1B289F', '#3E4FE0', '#8D9BFF'],
       sun: '#FFE6BF',
@@ -102,6 +130,11 @@ export const INKS = [
     name: 'Peacock',
     bg: '#00606A',
     fg: '#FFFFFF',
+    room: {
+      page: '#007F88', deep: '#005A62', dark: '#00282D', pale: '#C9F3EC', text: '#FFFFFF',
+      cube: '#00727B', ground: '#063A40',
+      bricks: '#1BB3B0', night: '#01151A', plain: '#00575E', glow: '#6FE0D4', under: '#022A30', edge: '#4FD0C8',
+    },
     art: {
       sky: ['#003039', '#005C66', '#0D9793', '#86DDC8'],
       sun: '#FFE3A0',
@@ -123,6 +156,11 @@ export const INKS = [
     name: 'Leaf green',
     bg: '#0A5E3E',
     fg: '#FFFFFF',
+    room: {
+      page: '#1E8035', deep: '#0F5F28', dark: '#022A18', pale: '#D9F5D0', text: '#FFFFFF',
+      cube: '#14732A', ground: '#0A3A14',
+      bricks: '#3DB45C', night: '#02160C', plain: '#0B5C34', glow: '#9BE08A', under: '#042C16', edge: '#6FD07A',
+    },
     art: {
       sky: ['#033120', '#0B6241', '#36A15E', '#B4E08A'],
       sun: '#FFF0B0',
@@ -144,6 +182,11 @@ export const INKS = [
     name: 'Black',
     bg: '#000000',
     fg: '#FFFFFF',
+    room: {
+      page: '#333136', deep: '#141316', dark: '#4A0613', pale: '#E4E0E2', text: '#FFFFFF',
+      cube: '#2B292E', ground: '#1A191B',
+      bricks: '#4A464E', night: '#08070A', plain: '#222024', glow: '#C9C4CC', under: '#141316', edge: '#E0D8E0',
+    },
     art: {
       sky: ['#12050A', '#4B0713', '#A8101F', '#F23B2D'],
       sun: '#FFDCB8',
@@ -267,6 +310,20 @@ const COVER_INKS = [
 
 export const inkById = (id) =>
   [...INKS, ...COVER_INKS].find((ink) => ink.id === id) ?? INKS[0];
+
+// The room's colours for index.css.
+export const roomStyle = (ink) => {
+  const { page, deep, dark, pale, text, night } = inkById(ink).room;
+  return {
+    '--room': page,
+    '--room-deep': deep,
+    '--room-dark': dark,
+    '--room-pale': pale,
+    '--room-text': text,
+    // As three numbers, because index.css needs it see-through as well.
+    '--night': [1, 3, 5].map((at) => parseInt(night.slice(at, at + 2), 16)).join(' '),
+  };
+};
 
 // Every number below is in "units" of the piece itself, so a layout scales to
 // any size on screen. `box` is the space the title may fill. `place` receives

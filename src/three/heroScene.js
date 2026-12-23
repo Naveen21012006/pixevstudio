@@ -13,7 +13,7 @@ import {
   pictureArea,
   repaint,
 } from './paint';
-import { FORMATS } from '../lib/design';
+import { FORMATS, inkById } from '../lib/design';
 
 const SHOWN = ['poster', 'site', 'story'];
 const LAYERS = [0, 1, 2, 3];
@@ -36,7 +36,11 @@ export function createHeroScene({
   const stage = createStage(canvas, { fov: 30, environment: 0.4, onLost });
   const { scene, camera, renderer } = stage;
   const home = { x: 0, y: 0 };
-  const wall = createCubeWall(stage, { quiet: [quiet], origin: home });
+  const wall = createCubeWall(stage, {
+    room: inkById(design.ink).room,
+    quiet: [quiet],
+    origin: home,
+  });
   const look = { x: 0, y: 0, tx: 0, ty: 0 };
   let distance = 10;
   let unit = 1; // pixels per design unit, set in placePiece
@@ -134,11 +138,13 @@ export function createHeroScene({
   }
 
   function showWanted() {
+    if (wanted.ink !== current.ink) wall.tint(inkById(wanted.ink).room);
     current = wanted;
     paintPicture();
     paint(flip.to);
     canvas.dataset.title = current.title;
     canvas.dataset.art = current.art;
+    canvas.dataset.ink = current.ink;
   }
 
   // ---- movement ----
@@ -284,8 +290,9 @@ export function createHeroScene({
       turnTo(flip.to);
     } else if (flip.value >= 0.5) {
       const typed = started && next.title !== current.title;
+      const dyed = started && next.ink !== current.ink;
       showWanted();
-      if (typed) wall.ripple(home.x, home.y, 0.4);
+      if (typed || dyed) wall.ripple(home.x, home.y, dyed ? 0.95 : 0.4);
     }
     paintRest();
     stage.wake();

@@ -124,7 +124,7 @@ const middle = ([from, to]) => (from + to) / 2;
 export function createSizesScene({ canvas, design, onReady, onPick, onLost }) {
   const stage = createStage(canvas, { fov: 28, environment: 0.05, onLost });
   const { scene, camera, renderer, small } = stage;
-  const night = createNightSet(stage);
+  const night = createNightSet(stage, inkById(design.ink).room);
 
   let layout = null;
   let progress = 0; // which stop the camera is at, 0 to LAST
@@ -391,6 +391,7 @@ export function createSizesScene({ canvas, design, onReady, onPick, onLost }) {
 
   function paint() {
     if (shown === wanted) return;
+    if (shown && shown.ink !== wanted.ink) night.tint(inkById(wanted.ink).room);
     shown = wanted;
     const unit = small ? 11 : 16;
     SIZES.forEach((id) => repaint(sheets[id], (image) => paintPiece(image, shown, id, unit)));
@@ -401,6 +402,7 @@ export function createSizesScene({ canvas, design, onReady, onPick, onLost }) {
     paintCards(shown);
     canvas.dataset.title = shown.title;
     canvas.dataset.art = shown.art;
+    canvas.dataset.ink = shown.ink;
   }
 
   // ---- camera ----

@@ -3,7 +3,7 @@ import { ArrowDown, RotateCw } from 'lucide-react';
 import HeroWords from './HeroWords';
 import { LivePiece } from './piece/Piece';
 import Thumb from './piece/Thumb';
-import { FORMATS, INKS, SAMPLES, inkById, sampleById } from '../lib/design';
+import { FORMATS, INKS, SAMPLES, inkById, roomStyle, sampleById } from '../lib/design';
 import { useFontVersion } from '../lib/fitTitle';
 import { use3D } from '../lib/use3D';
 
@@ -146,7 +146,8 @@ export default function Hero({ design, onChange, onEnquire }) {
     <section
       ref={section}
       id="top"
-      className="on-dark relative isolate overflow-clip bg-red text-white"
+      className="room relative isolate overflow-clip"
+      style={roomStyle(design.ink)}
     >
       {enabled && (
         <canvas
@@ -156,7 +157,7 @@ export default function Hero({ design, onChange, onEnquire }) {
         />
       )}
       <div className="shell grid gap-x-16 gap-y-12 pb-16 pt-11 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,1fr)] lg:items-center lg:pb-16 lg:pt-8">
-        <div ref={quiet}>
+        <div ref={quiet} className="room-words">
           <HeroWords />
         </div>
 
@@ -172,7 +173,7 @@ export default function Hero({ design, onChange, onEnquire }) {
                     touched.current = true;
                     setFormat(id);
                   }}
-                  className={`choice max-[359px]:!gap-1.5 max-[359px]:!px-2.5 ${format === id ? 'bg-white text-black' : 'hover:bg-red-deep'}`}
+                  className={`choice max-[359px]:!gap-1.5 max-[359px]:!px-2.5 ${format === id ? 'bg-white text-black' : 'hover:bg-[var(--room-deep)]'}`}
                 >
                   <FormatIcon id={id} />
                   {FORMATS[id].label}
@@ -253,7 +254,7 @@ export default function Hero({ design, onChange, onEnquire }) {
                 >
                   <span className="mb-1.5 block">{label}</span>
                   <input
-                    className="field !border-white"
+                    className="field !border-[var(--room-text)]"
                     type="text"
                     autoComplete="off"
                     maxLength={max}
@@ -293,7 +294,7 @@ export default function Hero({ design, onChange, onEnquire }) {
                     <span className="sr-only">{ink.name}</span>
                     <span
                       aria-hidden="true"
-                      className="ink h-8 w-8 rounded-full border-2 border-white outline outline-0 outline-offset-[3px] outline-white peer-checked:outline-[3px] peer-focus-visible:outline-[3px] peer-focus-visible:outline-black"
+                      className="ink h-8 w-8 rounded-full border-2 border-current outline outline-0 outline-offset-[3px] outline-current peer-checked:outline-[3px] peer-focus-visible:outline-[3px] peer-focus-visible:shadow-[0_0_0_3px_#fff] peer-focus-visible:outline-black"
                       style={{
                         background: `linear-gradient(135deg, ${ink.bg} 50%, ${ink.art.strong} 50%)`,
                       }}

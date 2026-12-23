@@ -4,7 +4,6 @@ import { createFestoon } from './festoon';
 
 export const CUBE = 0.8; // the size of one cube
 export const WALL = -4 * CUBE; // where the back wall stands
-const NIGHT = '#1a0307';
 const DIM = 0.34; // the light outside the spotlight
 
 // The light you can see in the air under the spotlight.
@@ -47,23 +46,22 @@ function makeBeam() {
   return beam;
 }
 
-// A stage at night: a floor and a back wall of red cubes, strings of bulbs, and one
-// spotlight that goes where the camera goes.
-export function createNightSet(stage) {
+// A stage at night: a floor and a back wall of cubes, strings of bulbs, and one
+// spotlight that goes where the camera goes. room: its colours, see lib/design.js.
+export function createNightSet(stage, room) {
   const { scene, small } = stage;
-  const night = new THREE.Color(NIGHT);
-  scene.background = night;
-  scene.fog = new THREE.Fog(night, 10, 40);
+  scene.background = new THREE.Color(room.night);
+  scene.fog = new THREE.Fog(room.night, 10, 40);
 
   const detail = small ? 1 : 2;
-  const floor = createCubes(stage, { size: CUBE, depth: 2.4, detail });
+  const floor = createCubes(stage, { size: CUBE, depth: 2.4, detail, color: room.bricks });
   floor.group.rotation.x = -Math.PI / 2; // now x is x, and y runs away from you
-  const wall = createCubes(stage, { size: CUBE, depth: 1.6, detail });
+  const wall = createCubes(stage, { size: CUBE, depth: 1.6, detail, color: room.bricks });
   wall.group.position.z = WALL;
   scene.add(floor.group, wall.group);
 
   // Plain ground and wall where the cubes end, too far off to be seen well.
-  const plain = new THREE.MeshStandardMaterial({ color: '#8d1015', roughness: 0.9 });
+  const plain = new THREE.MeshStandardMaterial({ color: room.plain, roughness: 0.9 });
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(160, 80), plain);
   ground.rotation.x = -Math.PI / 2;
   ground.position.set(0, -0.03, 40 + WALL);
@@ -71,8 +69,8 @@ export function createNightSet(stage) {
   back.position.set(0, 25, WALL - 0.03);
   scene.add(ground, back);
 
-  const glow = new THREE.HemisphereLight('#ff7a64', '#3a060c', DIM);
-  const edge = new THREE.DirectionalLight('#ff5746', 0.9); // from behind, left
+  const glow = new THREE.HemisphereLight(room.glow, room.under, DIM);
+  const edge = new THREE.DirectionalLight(room.edge, 0.9); // from behind, left
   edge.position.set(-9, 5, -1.6);
   const house = new THREE.DirectionalLight('#ffe7d6', 0); // comes up at the end
   house.position.set(5, 7, 10);
@@ -170,9 +168,21 @@ export function createNightSet(stage) {
     scene.fog.far = far + 24;
   }
 
+  function tint(next) {
+    scene.background.set(next.night);
+    scene.fog.color.set(next.night);
+    plain.color.set(next.plain);
+    glow.color.set(next.glow);
+    glow.groundColor.set(next.under);
+    edge.color.set(next.edge);
+    floor.tint(next.bricks);
+    wall.tint(next.bricks);
+  }
+
   return {
     place,
     light,
+    tint,
     platforms: floor.platforms, // the height of each platform, by name
     update(dt) {
       const floorMoves = floor.update(dt);
