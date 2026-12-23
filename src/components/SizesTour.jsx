@@ -107,20 +107,53 @@ export default function SizesTour({ design, onFail }) {
         onRefresh: arrive,
       });
 
-      // Turning a phone changes the length of the tour, so go back to the same stop.
-      let kept = null;
-      const keep = () => {
-        const done = (window.scrollY - way.start) / (way.end - way.start);
-        kept = done > 0 && done < 1 ? done : null;
+      // Turning a phone or resizing a window changes the length of the tour. So note where
+      // the visitor is each time the page comes to rest, and go back there afterwards.
+      const sizeNow = () => `${window.innerWidth} ${track.current.offsetHeight}`;
+      let size = sizeNow();
+      let place = null;
+      let timer = 0;
+      const note = () => {
+        // The browser moves the page as well while the size changes. That is no new place.
+        if (sizeNow() !== size) return;
+        const middle = window.innerHeight / 2;
+        let seen = document.elementFromPoint(window.innerWidth / 2, middle);
+        // Between two texts that is a block with the tour in it, which says too little.
+        if (seen?.contains(track.current)) seen = track.current.nextElementSibling;
+        const box = seen?.getBoundingClientRect();
+        place = {
+          done: (window.scrollY - way.start) / (way.end - way.start),
+          seen,
+          part: box ? (middle - box.top) / Math.max(1, box.height) : 0,
+        };
+      };
+      const onScroll = () => {
+        clearTimeout(timer);
+        timer = setTimeout(note, 120);
       };
       const goBack = () => {
-        if (kept === null) return;
-        window.scrollTo({ top: way.start + kept * (way.end - way.start), behavior: 'instant' });
+        const changed = sizeNow() !== size;
+        size = sizeNow();
+        if (changed && place?.done > 0 && place.done < 1) {
+          // In the tour: back to the same stop.
+          const top = way.start + place.done * (way.end - way.start);
+          window.scrollTo({ top, behavior: 'instant' });
+        } else if (changed && place?.done >= 1 && place.seen?.isConnected) {
+          // Below it: back to what was in the middle, unless the browser kept it in view.
+          const box = place.seen.getBoundingClientRect();
+          const at = box.top + place.part * box.height;
+          if (at < header || at > window.innerHeight) {
+            window.scrollBy({ top: at - window.innerHeight / 2, behavior: 'instant' });
+          }
+        }
+        note();
       };
-      ScrollTrigger.addEventListener('refreshInit', keep);
+      note();
+      window.addEventListener('scroll', onScroll, { passive: true });
       ScrollTrigger.addEventListener('refresh', goBack);
       return () => {
-        ScrollTrigger.removeEventListener('refreshInit', keep);
+        clearTimeout(timer);
+        window.removeEventListener('scroll', onScroll);
         ScrollTrigger.removeEventListener('refresh', goBack);
       };
     },

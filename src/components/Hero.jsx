@@ -12,10 +12,18 @@ const loadScene = () => import('../three/heroScene').then((module) => module.cre
 const HERO_FORMATS = ['poster', 'site', 'story'];
 
 const FIELDS = [
-  { key: 'title', label: 'Event or business', max: 32 },
+  { key: 'title', label: 'Event or business', max: 48 },
   { key: 'when', label: 'When', max: 32 },
   { key: 'where', label: 'Where', max: 32 },
 ];
+
+const HEADER = 72;
+
+const scrollSoftly = (top) =>
+  window.scrollBy({
+    top,
+    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+  });
 
 function FormatIcon({ id }) {
   const { w, h } = FORMATS[id];
@@ -36,6 +44,7 @@ export default function Hero({ design, onChange, onEnquire }) {
   const section = useRef(null);
   const anchor = useRef(null);
   const quiet = useRef(null);
+  const form = useRef(null);
   const { canvas, scene, enabled, ready } = use3D(loadScene, () => ({
     section: section.current,
     anchor: anchor.current,
@@ -64,6 +73,38 @@ export default function Hero({ design, onChange, onEnquire }) {
     }, enabled ? 2600 : 1500);
     return () => clearTimeout(timer);
   }, [fontVersion, enabled, ready]);
+
+  // A phone's keyboard covers half of the screen. Once it is open, move the field to
+  // just above it, so that the design shows above the field while it changes.
+  const timer = useRef(0);
+  const aboveKeyboard = () => {
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => {
+      const view = window.visualViewport;
+      const field = document.activeElement;
+      const open = view && view.height < document.documentElement.clientHeight - 120;
+      if (!open || view.scale > 1.1 || !form.current?.contains(field)) return;
+      const below = view.offsetTop + view.height - 12 - field.getBoundingClientRect().bottom;
+      const hidden = HEADER + 8 - anchor.current.getBoundingClientRect().top;
+      const by = below < 0 ? below : Math.min(below, Math.max(0, hidden));
+      if (Math.abs(by) > 8) scrollSoftly(-by);
+    }, 300);
+  };
+
+  useEffect(() => {
+    const view = window.visualViewport;
+    view?.addEventListener('resize', aboveKeyboard);
+    return () => {
+      clearTimeout(timer.current);
+      view?.removeEventListener('resize', aboveKeyboard);
+    };
+  }, []);
+
+  // Done typing: bring the design back if it has gone off the screen.
+  const showDesign = () => {
+    const { top } = anchor.current.getBoundingClientRect();
+    if (top < HEADER) scrollSoftly(top - HEADER - 68); // with the buttons above it
+  };
 
   const edit = (change) => {
     touched.current = true;
@@ -119,7 +160,7 @@ export default function Hero({ design, onChange, onEnquire }) {
           <HeroWords />
         </div>
 
-        <div className="min-w-0">
+        <div className="tool min-w-0">
           <div className="studio">
             <div role="group" aria-label="Show this design as" className="flex flex-wrap justify-center">
               {HERO_FORMATS.map((id) => (
@@ -183,7 +224,7 @@ export default function Hero({ design, onChange, onEnquire }) {
           </div>
 
           <div className="mt-4">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-x-6">
+            <div className="flex flex-wrap items-center justify-between gap-x-6">
               <h2 className="subheading">Now try it with yours</h2>
               {/* Takes its place from the start, so nothing moves when the 3D is ready. */}
               {enabled && (
@@ -200,9 +241,16 @@ export default function Hero({ design, onChange, onEnquire }) {
                 </button>
               )}
             </div>
-            <div className="grid gap-3 sm:grid-cols-[1.4fr_1.2fr_1fr]">
+            <div
+              ref={form}
+              onFocus={aboveKeyboard}
+              className="grid grid-cols-[1.4fr_1fr] gap-3 max-[359px]:grid-cols-1 sm:mt-3 sm:grid-cols-[1.4fr_1.2fr_1fr]"
+            >
               {FIELDS.map(({ key, label, max }) => (
-                <label key={key} className="block font-medium leading-tight">
+                <label
+                  key={key}
+                  className="block font-medium leading-tight max-sm:first:col-span-full"
+                >
                   <span className="mb-1.5 block">{label}</span>
                   <input
                     className="field !border-white"
@@ -213,8 +261,9 @@ export default function Hero({ design, onChange, onEnquire }) {
                     enterKeyHint="done"
                     onFocus={(event) => event.target.select()}
                     onKeyDown={(event) => {
-                      // Puts a phone's keyboard away, so the design can be seen.
-                      if (event.key === 'Enter' && !event.nativeEvent.isComposing) event.target.blur();
+                      if (event.key !== 'Enter' || event.nativeEvent.isComposing) return;
+                      event.target.blur(); // puts a phone's keyboard away
+                      showDesign();
                     }}
                     onChange={(event) => type(key, event.target.value)}
                   />
@@ -222,7 +271,7 @@ export default function Hero({ design, onChange, onEnquire }) {
               ))}
             </div>
 
-            <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-4">
+            <div className="tool-colours flex flex-wrap items-center gap-x-6 gap-y-4 sm:mt-5">
               <fieldset className="flex min-w-0 flex-wrap items-center min-[400px]:gap-1">
                 <legend className="sr-only">Colours</legend>
                 {INKS.map((ink) => (

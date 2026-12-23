@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { Mail, MessageCircle } from 'lucide-react';
 import { ALL_PACKAGE_OPTIONS } from '../data/pricing';
 import { STUDIO, emailUrl, instagramUrl, whatsappUrl } from '../data/studio';
@@ -51,6 +51,16 @@ export default function Contact({ enquiry, onChange }) {
       Object.fromEntries(Object.entries(current).filter(([key]) => still[key])),
     );
   }
+
+  // The box for the brief grows with its text. Where the browser can't do that by
+  // itself (see index.css), set its height here.
+  const brief = useRef(null);
+  useLayoutEffect(() => {
+    if (CSS.supports('field-sizing', 'content')) return;
+    const box = brief.current;
+    box.style.height = 'auto';
+    box.style.height = `${box.scrollHeight + box.offsetHeight - box.clientHeight}px`;
+  }, [enquiry.brief]);
 
   const edit = (key) => (event) => {
     onChange((current) => ({ ...current, [key]: event.target.value }));
@@ -170,6 +180,7 @@ export default function Contact({ enquiry, onChange }) {
                 What do you need, and by when?
               </label>
               <textarea
+                ref={brief}
                 id="enquiry-brief"
                 className="field"
                 rows={5}

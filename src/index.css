@@ -178,6 +178,14 @@
     opacity: 1;
   }
 
+  /* Grows with its text, from five lines. Contact.jsx does it for older browsers. */
+  @supports (field-sizing: content) {
+    textarea.field {
+      field-sizing: content;
+      min-height: calc(5lh + 1.25rem + 4px);
+    }
+  }
+
   .field[aria-invalid='true'] {
     border-color: #a30f22;
     background: #ffedea;
@@ -376,7 +384,7 @@
 }
 
 /* ---- The design tool: the piece, with the samples down its side. On phones
-   they sit in a grid underneath. ---- */
+   they sit in a grid under the text fields. ---- */
 .studio {
   display: grid;
   gap: 1rem;
@@ -426,6 +434,28 @@
 @media (hover: hover) {
   .sample:hover .sample-picture {
     transform: scale(1.09);
+  }
+}
+
+/* The text fields come right under the piece on phones, so it stays in view while
+   somebody types. */
+@media (max-width: 639px) {
+  .tool {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .tool > div {
+    display: contents;
+  }
+
+  .samples {
+    order: 1;
+  }
+
+  .tool-colours {
+    order: 2;
   }
 }
 
@@ -631,6 +661,20 @@ canvas[data-dragging] {
   z-index: 1;
   height: 17rem;
   background: #000;
+}
+
+/* The parts fly in from outside this low strip, so its edges fade into the page. */
+@media (max-width: 1023px) {
+  .logo-build::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background:
+      linear-gradient(90deg, #000, transparent 10%, transparent 90%, #000),
+      linear-gradient(#000, transparent 11%, transparent 89%, #000);
+    pointer-events: none;
+  }
 }
 
 @media (max-width: 1023px) and (min-height: 600px) {
