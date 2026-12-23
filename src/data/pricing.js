@@ -1,7 +1,10 @@
-export const PRICING_TABS = [
-  { id: 'bundles', label: 'Web + Posters Bundles' },
-  { id: 'web', label: 'Web Dev Only' },
+export const PRICING_GROUPS = [
+  { id: 'bundles', label: 'Website and posters' },
+  { id: 'posters', label: 'Posters only' },
+  { id: 'web', label: 'Website only' },
 ];
+
+const PAYMENTS = 'Online payments (Razorpay or UPI)';
 
 export const PRICING_PLANS = {
   bundles: [
@@ -10,13 +13,12 @@ export const PRICING_PLANS = {
       name: 'Starter Visual + Page Pack',
       price: '₹3,500 – ₹6,000',
       turnaround: '3–5 days',
-      popular: false,
-      description: 'Ideal for creators, pop-ups, and single-event launches.',
+      description: 'For creators, pop-up stalls and single events.',
       features: [
-        '1-page responsive landing site (free Vercel link)',
-        '3 custom promotional posters',
-        'WhatsApp & contact link integration',
-        '2 revision rounds included',
+        'A one-page website that fits every screen, at a free web address',
+        '3 posters made for you',
+        'WhatsApp and contact links on the page',
+        '2 rounds of changes',
       ],
     },
     {
@@ -24,13 +26,14 @@ export const PRICING_PLANS = {
       name: 'Growth Business / Event Bundle',
       price: '₹8,000 – ₹15,000',
       turnaround: '7–10 days',
-      popular: true,
-      description: 'Our most popular pack for businesses, clubs, and symposiums.',
+      popular: 'most popular bundle',
+      description: 'For businesses, clubs and symposiums.',
       features: [
-        '3–5 page website (Home, Services/Schedule, Gallery, Contact)',
-        '6–8 custom posters & social creatives',
-        'Mobile optimization & basic on-page SEO',
-        'Free Vercel hosting setup + 2 revision rounds',
+        'A website of 3 to 5 pages: home, services or schedule, gallery, contact',
+        '6 to 8 posters and social media designs',
+        'Works well on phones, with basic set-up for Google search',
+        'Free hosting set up for you',
+        '2 rounds of changes',
       ],
     },
     {
@@ -38,27 +41,28 @@ export const PRICING_PLANS = {
       name: 'Custom Web App + Campaign Kit',
       price: '₹18,000 – ₹35,000+',
       turnaround: '2–3 weeks',
-      popular: false,
-      description: 'End-to-end product build with a full launch visual suite.',
+      description: 'A web app built for you, with all the posters for its launch.',
       features: [
-        'Full-stack web app (auth/admin, database, booking or quote system)',
-        '10+ launch posters, banners & social creatives',
-        '2 weeks post-launch bug support',
-        '2 revision rounds included',
+        'A web app with logins, an admin panel, a database, and bookings or quotations',
+        '10 or more posters, banners and social media designs',
+        'We fix bugs for 2 weeks after launch',
+        '2 rounds of changes',
       ],
     },
+  ],
+  posters: [
     {
       id: 'standalone-poster-pack',
       name: 'Standalone Poster Pack',
       price: '₹1,200 – ₹2,500',
       turnaround: '2–3 days',
-      popular: false,
-      description: 'Sharp, print-ready and social-ready visuals without a website.',
+      noExtras: true, // the extras are all for websites
+      description: 'Ready for print and for social media.',
       features: [
-        '5 custom event or promo posters (print + social sizes)',
-        'Cohesive typography & brand color system',
-        'High-res PNG, PDF & source exports',
-        '2 revision rounds included',
+        '5 posters for an event or an offer, in print and social media sizes',
+        'The same lettering and colours on all of them',
+        'High-resolution PNG and PDF files, plus the source files',
+        '2 rounds of changes',
       ],
     },
   ],
@@ -68,13 +72,12 @@ export const PRICING_PLANS = {
       name: '1-Page Landing Site',
       price: '₹3,000 – ₹6,000',
       turnaround: '2–4 days',
-      popular: false,
-      description: 'Fast, focused single page built to convert visitors.',
+      description: 'One fast page that makes it easy to contact you.',
       features: [
-        'Single responsive page',
-        'WhatsApp / contact CTA integration',
-        'Deployed on free Vercel / Netlify link',
-        '2 revision rounds included',
+        'One page that fits every screen',
+        'A WhatsApp or contact button',
+        'Put online at a free web address',
+        '2 rounds of changes',
       ],
     },
     {
@@ -82,13 +85,13 @@ export const PRICING_PLANS = {
       name: 'Basic Business Website (3–5 Pages)',
       price: '₹7,000 – ₹14,000',
       turnaround: '5–8 days',
-      popular: true,
-      description: 'Complete web presence for local businesses and agencies.',
+      popular: 'most popular website',
+      description: 'For local businesses and agencies.',
       features: [
-        'Home, About, Services, Gallery, Contact form',
-        'Google Maps embed & mobile responsiveness',
-        'Basic on-page SEO setup',
-        '2 revision rounds included',
+        'Home, about, services and gallery pages, and a contact form',
+        'Google Maps on the page, and a layout that fits phones',
+        'Basic set-up for Google search',
+        '2 rounds of changes',
       ],
     },
     {
@@ -96,13 +99,12 @@ export const PRICING_PLANS = {
       name: 'Dynamic Site + Admin / CMS',
       price: '₹15,000 – ₹28,000',
       turnaround: '1.5–2.5 weeks',
-      popular: false,
-      description: 'Manage your own content, listings, and incoming leads.',
+      description: 'Change the text, photos and listings yourself, and see every enquiry.',
       features: [
-        '5–8 pages + admin panel / CMS',
-        'Lead capture & structured database',
-        'Speed optimization & analytics ready',
-        '2 revision rounds included',
+        '5 to 8 pages, with an admin panel to edit them',
+        'Enquiries from the site saved in a database',
+        'Loads fast, and is ready for visitor statistics',
+        '2 rounds of changes',
       ],
     },
     {
@@ -110,27 +112,38 @@ export const PRICING_PLANS = {
       name: 'Custom Full-Stack Web App',
       price: '₹25,000 – ₹55,000+',
       turnaround: '2–4 weeks',
-      popular: false,
-      description: 'Tailored software for bookings, quotations, or internal ops.',
+      includedExtra: PAYMENTS, // already in the price, so not sold again
+      description: 'Software made for your bookings, quotations or office work.',
       features: [
-        'Auth / roles & relational database',
-        'Custom dashboard & booking/quotation flow',
-        'API or payment gateway integration',
-        '2 weeks post-launch support',
+        'Separate logins for owner and staff, and a database',
+        'A dashboard, and your own steps for booking or quoting',
+        'Connected to a payment gateway or another service',
+        'Support for 2 weeks after launch',
       ],
     },
   ],
 };
 
-export const ADD_ONS = [
-  { name: 'Extra Page', price: '₹800 – ₹1,500' },
-  { name: 'Razorpay / UPI Payment Gateway', price: '₹2,500 – ₹5,000' },
-  { name: 'Domain & DNS Setup Assistance', price: '₹500 – ₹1,000' },
-  { name: 'Monthly Maintenance', price: '₹1,000 – ₹3,000/mo' },
+const ADD_ONS = [
+  { name: 'Extra page', price: '₹800 – ₹1,500' },
+  { name: PAYMENTS, price: '₹2,500 – ₹5,000' },
+  {
+    name: 'Setting up your own domain name',
+    price: '₹500 – ₹1,000',
+    note: 'The name itself costs about ₹500 to ₹1,500 a year',
+  },
+  { name: 'Monthly maintenance', price: '₹1,000 – ₹3,000 a month' },
 ];
 
+export const extrasFor = (plan) =>
+  plan.noExtras ? [] : ADD_ONS.filter(({ name }) => name !== plan.includedExtra);
+
+export const NOT_SURE = 'Not sure yet';
+
+export const packageLabel = (plan) => `${plan.name} (${plan.price})`;
+
 export const ALL_PACKAGE_OPTIONS = [
-  ...PRICING_PLANS.bundles.map((p) => `${p.name} (${p.price})`),
-  ...PRICING_PLANS.web.map((p) => `${p.name} (${p.price})`),
-  'Custom Requirement',
+  NOT_SURE,
+  ...PRICING_GROUPS.flatMap(({ id }) => PRICING_PLANS[id].map(packageLabel)),
+  'Something else',
 ];

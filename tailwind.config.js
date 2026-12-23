@@ -4,20 +4,17 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        pixel: ['"Pixelify Sans"', 'monospace'],
-        cursive: ['"Caveat"', 'cursive'],
-        display: ['"Space Grotesk"', 'sans-serif'],
-        sans: ['"Inter"', 'system-ui', 'sans-serif'],
+        display: ['"Anybody Variable"', '"Anek Tamil Variable"', 'sans-serif'],
+        sans: ['"Anek Tamil Variable"', 'system-ui', 'sans-serif'],
       },
+      // Every page colour is a face of the cube in the logo.
       colors: {
-        ink: '#0A0A0A',
-        surface: '#F6F6F6',
-        crimson: {
-          DEFAULT: '#DC2626',
-          hover: '#B91C1C',
-        },
-        muted: '#525252',
+        red: { DEFAULT: '#DC2626', deep: '#A30F22', dark: '#74091D' },
+        blush: { DEFAULT: '#FFEDEA', deep: '#FFD5CF' },
+        ink: '#000000',
+        soft: '#5C4347',
       },
+      screens: { wide: '1180px' },
     },
   },
   plugins: [],

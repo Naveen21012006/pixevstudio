@@ -1,0 +1,141 @@
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { damp } from './stage';
+
+// The cube from the logo, many times over, laid out on x and y. Cubes rise along
+// z: under the cursor, in ripples, or together as a platform. Turn `group` to use
+// them as a floor instead of a wall.
+export function createCubes(stage, { size, depth, detail = 2, color = '#c9161b' }) {
+  const group = new THREE.Group();
+  const material = new THREE.MeshStandardMaterial({ color, roughness: 0.7 });
+  const geometry = new RoundedBoxGeometry(size - 0.008, size - 0.008, depth, detail, 0.026);
+  geometry.translate(0, 0, -depth / 2);
+
+  const cursor = { x: 0, y: 0, heat: 0, target: 0 };
+  const ripples = [];
+  const platforms = {};
+  const origin = { x: 0, y: 0 };
+  let intro = 1;
+  let mesh = null;
+  let cubes = [];
+
+  // Each cube: { x, y, tone, rest, freedom, platform }. rest is its own height,
+  // freedom (0 to 1) how much it may move, platform the name of the group it
+  // rises with, if any.
+  function fill(list) {
+    if (mesh) {
+      group.remove(mesh);
+      mesh.dispose();
+    }
+    mesh = new THREE.InstancedMesh(geometry, material, list.length);
+    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    mesh.frustumCulled = false;
+    const matrix = new THREE.Matrix4();
+    const shade = new THREE.Color();
+    cubes = list.map((cube, index) => {
+      matrix.setPosition(cube.x, cube.y, 0);
+      mesh.setMatrixAt(index, matrix);
+      mesh.setColorAt(index, shade.setScalar(cube.tone));
+      return { ...cube, z: cubes[index]?.z ?? 0 };
+    });
+    group.add(mesh);
+  }
+
+  function heightOf(cube) {
+    let height = cube.rest;
+    if (cursor.heat > 0.01) {
+      const dx = cube.x - cursor.x;
+      const dy = cube.y - cursor.y;
+      height += cursor.heat * (0.3 + 0.8 * cube.freedom) * Math.exp(-(dx * dx + dy * dy) / 1.7);
+    }
+    for (let i = 0; i < ripples.length; i += 1) {
+      const { x, y, age, power } = ripples[i];
+      const d = Math.hypot(cube.x - x, cube.y - y) - age * 8.5;
+      height +=
+        power * (0.35 + 0.65 * cube.freedom) * Math.exp(-age * 1.7) * Math.exp(-d * d * 1.4);
+    }
+    return height;
+  }
+
+  function update(dt) {
+    let moving = false;
+    cursor.heat = damp(cursor.heat, cursor.target, 6, dt);
+    if (Math.abs(cursor.heat - cursor.target) > 0.01) moving = true;
+    for (let i = ripples.length - 1; i >= 0; i -= 1) {
+      ripples[i].age += dt;
+      if (ripples[i].age > 2) ripples.splice(i, 1);
+    }
+    if (intro < 1) {
+      intro = Math.min(1, intro + dt / 1.7);
+      moving = true;
+    }
+    const matrices = mesh.instanceMatrix.array;
+    for (let i = 0; i < cubes.length; i += 1) {
+      const cube = cubes[i];
+      if (cube.platform) {
+        cube.z = platforms[cube.platform] ?? 0;
+      } else if (intro < 1) {
+        const wait = Math.hypot(cube.x - origin.x, cube.y - origin.y) * 0.045;
+        const t = Math.min(1, Math.max(0, intro * 1.55 - wait));
+        cube.z = heightOf(cube) - 1.9 * (1 - t) ** 3;
+      } else {
+        const next = damp(cube.z, heightOf(cube), 9, dt);
+        if (Math.abs(next - cube.z) > 0.0006) moving = true;
+        cube.z = next;
+      }
+      matrices[i * 16 + 14] = cube.z;
+    }
+    mesh.instanceMatrix.needsUpdate = true;
+    return moving || ripples.length > 0;
+  }
+
+  // Where the pointer meets the tops of the cubes.
+  const ray = new THREE.Raycaster();
+  const surface = new THREE.Plane(new THREE.Vector3(0, 0, 1), -0.4);
+  const inverse = new THREE.Matrix4();
+  const hit = new THREE.Vector3();
+  const find = (event) => {
+    ray.setFromCamera(stage.pointer(event), stage.camera);
+    ray.ray.applyMatrix4(inverse.copy(group.matrixWorld).invert());
+    return ray.ray.intersectPlane(surface, hit);
+  };
+
+  const ripple = (x, y, power) => {
+    ripples.push({ x, y, age: 0, power });
+    if (ripples.length > 5) ripples.shift();
+    stage.wake();
+  };
+
+  return {
+    group,
+    fill,
+    update,
+    ripple,
+    platforms, // the height of each platform, by name
+    // The first time they show, the cubes rise in a wave from this point.
+    enter(from) {
+      Object.assign(origin, from);
+      intro = 0;
+    },
+    hover(event) {
+      if (!find(event)) return;
+      cursor.x = hit.x;
+      cursor.y = hit.y;
+      cursor.target = 1;
+      stage.wake();
+    },
+    leave() {
+      cursor.target = 0;
+      stage.wake();
+    },
+    press(event, power = 1.15) {
+      if (find(event)) ripple(hit.x, hit.y, power);
+    },
+  };
+}
+
+// A number from 0 to 1 that is always the same for the same cube.
+export const seedOf = (column, row) =>
+  Math.abs(Math.sin(column * 127.1 + row * 311.7) * 43758.5453) % 1;

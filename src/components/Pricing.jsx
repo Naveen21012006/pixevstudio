@@ -1,156 +1,162 @@
 import { useState } from 'react';
-import { motion } from 'framer-motion';
-import { Check, Clock } from 'lucide-react';
-import { PRICING_TABS, PRICING_PLANS, ADD_ONS } from '../data/pricing';
+import { flushSync } from 'react-dom';
+import { Check } from 'lucide-react';
+import {
+  PRICING_GROUPS,
+  PRICING_PLANS,
+  extrasFor,
+  packageLabel,
+} from '../data/pricing';
 
-export default function Pricing({ onChoosePlan }) {
-  const [activeTab, setActiveTab] = useState('bundles');
-  const plans = PRICING_PLANS[activeTab];
+const ALL_PLANS = PRICING_GROUPS.flatMap((group) => PRICING_PLANS[group.id]);
+
+// A line may end with the slash in a name, but not start with it.
+const holdSlash = (name) => name.replace(' /', '\u00a0/');
+
+function PlanDetail({ plan, extras, onToggleExtra, onAsk }) {
+  return (
+    <div className="bg-white p-6 sm:p-8">
+      <h3 className="subheading">{holdSlash(plan.name)}</h3>
+      <p className="mt-2 text-soft">{plan.description}</p>
+      <ul className="mt-6 space-y-3">
+        {plan.features.map((feature) => (
+          <li key={feature} className="flex gap-3 leading-snug">
+            <Check aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-red" strokeWidth={3} />
+            {feature}
+          </li>
+        ))}
+      </ul>
+
+      {!plan.noExtras && (
+        <fieldset className="mt-8">
+          <legend className="mb-1 font-bold">Add extras</legend>
+          {extrasFor(plan).map((extra) => (
+            <label
+              key={extra.name}
+              className="-mx-2 flex min-h-[2.75rem] cursor-pointer items-start gap-3 px-2 py-2.5 leading-snug hover:bg-blush"
+            >
+              <input
+                type="checkbox"
+                className="mt-0.5 h-5 w-5 shrink-0"
+                checked={extras.includes(extra.name)}
+                onChange={() => onToggleExtra(extra.name)}
+              />
+              <span className="grid flex-1 grid-cols-[1fr_auto] gap-x-3 max-sm:grid-cols-1">
+                <span>{extra.name}</span>
+                <span className="tabular-nums text-soft">{extra.price}</span>
+                {extra.note && <span className="col-span-full text-soft">{extra.note}</span>}
+              </span>
+            </label>
+          ))}
+        </fieldset>
+      )}
+
+      <button type="button" onClick={onAsk} className="btn btn-red mt-8 w-full">
+        Ask for this package
+      </button>
+    </div>
+  );
+}
+
+export default function Pricing({ onEnquire }) {
+  const [selectedId, setSelectedId] = useState('growth-business-bundle');
+  const [extras, setExtras] = useState([]);
+  const selected = ALL_PLANS.find((plan) => plan.id === selectedId);
+  const offered = extrasFor(selected).map((extra) => extra.name);
+  const wanted = extras.filter((name) => offered.includes(name));
+
+  // On phones the details open under the row. Closing a longer one above would
+  // push the tapped row off screen, so hold it exactly where it was.
+  const select = (id, row) => {
+    const before = row.getBoundingClientRect().top;
+    flushSync(() => setSelectedId(id));
+    const shift = row.getBoundingClientRect().top - before;
+    if (shift) window.scrollBy({ top: shift, behavior: 'instant' });
+  };
+
+  const detail = (
+    <PlanDetail
+      plan={selected}
+      extras={extras}
+      onToggleExtra={(name) =>
+        setExtras((current) =>
+          current.includes(name)
+            ? current.filter((item) => item !== name)
+            : [...current, name],
+        )
+      }
+      onAsk={() =>
+        onEnquire({
+          package: packageLabel(selected),
+          source: 'extras',
+          note: wanted.length > 0 ? `Extras I'd like: ${wanted.join(', ')}.` : '',
+        })
+      }
+    />
+  );
 
   return (
-    <section id="pricing" className="border-b border-[#0A0A0A] bg-white py-20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header & Switcher */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-[#DC2626] mb-2">
-              Transparent Pricing (INR)
-            </p>
-            <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#0A0A0A]">
-              Fixed-Scope Packages. Zero Surprises.
-            </h2>
-          </div>
-
-          {/* Pill Toggle */}
-          <div
-            role="tablist"
-            aria-label="Pricing categories"
-            className="inline-flex bg-[#F6F6F6] border border-[#0A0A0A] p-1 rounded-full self-start md:self-auto"
-          >
-            {PRICING_TABS.map((tab) => {
-              const isActive = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  role="tab"
-                  aria-selected={isActive}
-                  type="button"
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`relative px-4 sm:px-5 py-2 text-xs sm:text-sm font-medium rounded-full transition-colors ${
-                    isActive
-                      ? 'text-white'
-                      : 'text-[#0A0A0A] hover:text-[#DC2626]'
-                  }`}
-                >
-                  {isActive && (
-                    <motion.span
-                      layoutId="pricing-tab-pill"
-                      transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                      className="absolute inset-0 bg-[#DC2626] rounded-full"
-                    />
-                  )}
-                  <span className="relative z-10">{tab.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Plans Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {plans.map((plan) => (
-            <motion.div
-              key={plan.id}
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.25 }}
-              className={`relative flex flex-col justify-between p-6 border bg-white ${
-                plan.popular
-                  ? 'border-2 border-[#DC2626]'
-                  : 'border-[#0A0A0A]'
-              }`}
-            >
-              {plan.popular && (
-                <span className="absolute -top-3 left-6 bg-[#DC2626] text-white text-[11px] font-semibold uppercase tracking-widest px-3 py-0.5">
-                  Most Popular
-                </span>
-              )}
-
-              <div>
-                <div className="flex items-center gap-1.5 text-xs font-medium text-[#525252] mb-2">
-                  <Clock className="w-3.5 h-3.5 text-[#DC2626]" />
-                  <span>{plan.turnaround}</span>
-                </div>
-
-                <h3 className="font-display text-lg font-bold text-[#0A0A0A] mb-2">
-                  {plan.name}
-                </h3>
-
-                <div className="font-display text-2xl font-bold text-[#0A0A0A] mb-2">
-                  {plan.price}
-                </div>
-
-                <p className="text-xs text-[#525252] leading-relaxed mb-5">
-                  {plan.description}
-                </p>
-
-                <ul className="space-y-2.5 border-t border-[#E5E5E5] pt-4 mb-6">
-                  {plan.features.map((feature) => (
-                    <li
-                      key={feature}
-                      className="flex items-start gap-2 text-xs sm:text-sm text-[#0A0A0A]"
-                    >
-                      <Check className="w-4 h-4 text-[#DC2626] shrink-0 mt-0.5" />
-                      <span>{feature}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => onChoosePlan(`${plan.name} (${plan.price})`)}
-                className={`w-full py-2.5 px-4 text-sm font-medium transition-colors border ${
-                  plan.popular
-                    ? 'bg-[#DC2626] hover:bg-[#B91C1C] text-white border-[#DC2626]'
-                    : 'bg-[#0A0A0A] hover:bg-[#DC2626] text-white border-[#0A0A0A] hover:border-[#DC2626]'
-                }`}
-              >
-                Choose Plan
-              </button>
-            </motion.div>
-          ))}
-        </div>
-
-        {/* Optional Add-Ons Row */}
-        <div className="mt-10 border border-[#0A0A0A] bg-[#F6F6F6] p-6">
-          <p className="text-xs font-semibold uppercase tracking-widest text-[#0A0A0A] mb-4">
-            Optional Add-Ons
+    <section id="pricing" className="bg-blush py-20 lg:py-28">
+      <div className="shell">
+        <div className="grid gap-x-16 gap-y-5 lg:grid-cols-[1.1fr_1fr] lg:items-end">
+          <h2 className="heading">Clear prices, no&nbsp;surprises</h2>
+          <p className="max-w-[36rem] text-xl leading-snug">
+            Pick the closest fit to see what&apos;s included. Each price is a range.
+            We agree one fixed price with you before any work starts.
           </p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            {ADD_ONS.map((addon) => (
-              <div
-                key={addon.name}
-                className="bg-white border border-[#E5E5E5] px-4 py-3 flex items-center justify-between gap-2"
-              >
-                <span className="text-xs sm:text-sm font-medium text-[#0A0A0A]">
-                  {addon.name}
-                </span>
-                <span className="text-xs font-display font-bold text-[#DC2626] shrink-0">
-                  {addon.price}
-                </span>
+        </div>
+
+        <div className="mt-12 grid gap-x-12 gap-y-10 lg:mt-16 lg:grid-cols-[1.45fr_1fr] lg:items-start">
+          <div className="space-y-10">
+            {PRICING_GROUPS.map((group) => (
+              <div key={group.id}>
+                <h3 className="subheading mb-3">{group.label}</h3>
+                <ul>
+                  {PRICING_PLANS[group.id].map((plan) => {
+                    const isSelected = plan.id === selectedId;
+                    return (
+                      <li key={plan.id} className="mb-1.5">
+                        <button
+                          type="button"
+                          aria-pressed={isSelected}
+                          onClick={(event) => select(plan.id, event.currentTarget)}
+                          className={`grid w-full grid-cols-[1fr_auto] items-center gap-x-5 px-4 py-4 text-left transition-colors duration-150 sm:px-5 ${
+                            isSelected
+                              ? 'bg-red text-white'
+                              : 'bg-white hover:bg-blush-deep'
+                          }`}
+                        >
+                          <span className="leading-snug">
+                            <span className="block text-lg font-bold leading-snug">
+                              {holdSlash(plan.name)}
+                            </span>
+                            <span className={isSelected ? 'text-white' : 'text-soft'}>
+                              {plan.turnaround}
+                              {plan.popular && `, our ${plan.popular}`}
+                            </span>
+                          </span>
+                          <span
+                            className="whitespace-nowrap text-right font-display text-lg font-bold leading-[1.15] sm:text-2xl"
+                            style={{ fontStretch: '76%' }}
+                          >
+                            {plan.price}
+                          </span>
+                        </button>
+                        <div className="fold lg:hidden" data-open={isSelected}>
+                          <div>{isSelected && detail}</div>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
               </div>
             ))}
           </div>
-        </div>
 
-        {/* Pricing Footnote */}
-        <p className="mt-6 text-xs sm:text-sm text-[#525252] leading-relaxed max-w-4xl">
-          Prices exclude custom domain registration (~₹500–₹1,500/yr), paid
-          directly by the client if needed. Free Vercel subdomains are included
-          at ₹0. Standard terms: 40% advance / 30% preview / 30% handover, with 2
-          revision rounds included per project.
-        </p>
+          <div aria-live="polite" className="sticky top-24 hidden lg:block">
+            {detail}
+          </div>
+        </div>
       </div>
     </section>
   );

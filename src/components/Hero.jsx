@@ -1,144 +1,268 @@
-import { motion } from 'framer-motion';
-import { ArrowRight, ArrowUpRight, Sparkles } from 'lucide-react';
-import Wordmark from './Wordmark';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowDown, RotateCw } from 'lucide-react';
+import HeroWords from './HeroWords';
+import { LivePiece } from './piece/Piece';
+import Thumb from './piece/Thumb';
+import { FORMATS, INKS, SAMPLES, inkById, sampleById } from '../lib/design';
+import { useFontVersion } from '../lib/fitTitle';
+import { use3D } from '../lib/use3D';
 
-const STATS = [
-  '2 Creators',
-  '4-Day Turnaround',
-  '₹0 Hosting Setup (Vercel)',
-  'Web + Visuals',
+const loadScene = () => import('../three/heroScene').then((module) => module.createHeroScene);
+
+const HERO_FORMATS = ['poster', 'site', 'story'];
+
+const FIELDS = [
+  { key: 'title', label: 'Event or business', max: 32 },
+  { key: 'when', label: 'When', max: 32 },
+  { key: 'where', label: 'Where', max: 32 },
 ];
 
-export default function Hero() {
+function FormatIcon({ id }) {
+  const { w, h } = FORMATS[id];
+  const scale = 16 / Math.max(w, h);
+  return (
+    <span
+      aria-hidden="true"
+      className="border-2 border-current"
+      style={{ width: w * scale, height: h * scale }}
+    />
+  );
+}
+
+export default function Hero({ design, onChange, onEnquire }) {
+  const [format, setFormat] = useState('poster');
+  const touched = useRef(false);
+  const fontVersion = useFontVersion();
+  const section = useRef(null);
+  const anchor = useRef(null);
+  const quiet = useRef(null);
+  const { canvas, scene, enabled, ready } = use3D(loadScene, () => ({
+    section: section.current,
+    anchor: anchor.current,
+    quiet: quiet.current,
+    design,
+    format,
+  }));
+
+  useEffect(() => {
+    if (ready) scene.current?.setDesign(design);
+  }, [ready, scene, design]);
+
+  useEffect(() => {
+    if (ready) scene.current?.setFormat(format);
+  }, [ready, scene, format]);
+
+  // Show the idea once: the poster becomes the website a moment after the page
+  // is ready. Anything the visitor does first cancels it.
+  useEffect(() => {
+    if (fontVersion === 0 || touched.current || (enabled && !ready)) return undefined;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const timer = setTimeout(() => {
+      const held = anchor.current.dataset.dragging;
+      if (!touched.current && !held) setFormat('site');
+      touched.current = true;
+    }, enabled ? 2600 : 1500);
+    return () => clearTimeout(timer);
+  }, [fontVersion, enabled, ready]);
+
+  const edit = (change) => {
+    touched.current = true;
+    onChange((current) => ({ ...current, ...change }));
+  };
+
+  // A sample brings its own words and colours, but never replaces anything the
+  // visitor has already typed or chosen.
+  const typed = useRef({});
+  const [ownInk, setOwnInk] = useState(false);
+
+  const type = (key, value) => {
+    typed.current[key] = value.trim() !== '';
+    edit({ [key]: value });
+  };
+
+  const pickSample = (sample) => {
+    const words = FIELDS.filter(({ key }) => !typed.current[key]);
+    edit({
+      art: sample.id,
+      ...Object.fromEntries(words.map(({ key }) => [key, sample[key]])),
+      ...(ownInk ? null : { ink: sample.ink }),
+    });
+  };
+
+  // Only what the visitor typed goes into the message. The date and the town of a
+  // sample are not theirs.
+  const askForThis = () => {
+    const own = (key) => (typed.current[key] ? design[key].trim() : '');
+    const title = own('title');
+    const details = [own('when'), own('where')].filter(Boolean).join(', ');
+    onEnquire({
+      source: 'design',
+      note: `I tried the design tool on your site and would like something like the "${sampleById(design.art).name}" sample${title && ` for "${title}"`}${details && ` (${details})`}. Colours: ${inkById(design.ink).name.toLowerCase()}.`,
+    });
+  };
+
   return (
     <section
+      ref={section}
       id="top"
-      className="relative overflow-hidden border-b border-[#0A0A0A] bg-white"
+      className="on-dark relative isolate overflow-clip bg-red text-white"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 lg:py-24">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
-          {/* Left Column */}
-          <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, ease: 'easeOut' }}
-            className="lg:col-span-7 space-y-6"
-          >
-            <div className="inline-flex items-center gap-2 border border-[#0A0A0A] bg-[#F6F6F6] px-3.5 py-1.5 text-xs font-medium uppercase tracking-widest text-[#0A0A0A]">
-              <span className="w-2 h-2 rounded-full bg-[#DC2626]" />
-              Two-Person Web &amp; Design Studio • Erode, Tamil Nadu
-            </div>
-
-            <div>
-              <Wordmark size="lg" />
-            </div>
-
-            <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.5rem] font-bold tracking-tight text-[#0A0A0A] leading-[1.08]">
-              Sharp Posters. Fast Websites. Built to Ship.
-            </h1>
-
-            <p className="text-base sm:text-lg text-[#525252] max-w-xl leading-relaxed">
-              We help businesses, events, and creators launch complete digital
-              identities—pairing custom web development with bold visual design
-              under one roof.
-            </p>
-
-            <div className="flex flex-wrap items-center gap-4 pt-2">
-              <a
-                href="#work"
-                className="inline-flex items-center gap-2 bg-[#0A0A0A] hover:bg-[#DC2626] text-white font-medium text-sm sm:text-base px-6 py-3.5 transition-colors"
-              >
-                View Our Work
-                <ArrowRight className="w-4 h-4" />
-              </a>
-              <a
-                href="#pricing"
-                className="inline-flex items-center gap-2 border border-[#0A0A0A] bg-white hover:border-[#DC2626] hover:bg-[#DC2626] hover:text-white text-[#0A0A0A] font-medium text-sm sm:text-base px-6 py-3.5 transition-colors"
-              >
-                See Pricing
-                <ArrowUpRight className="w-4 h-4" />
-              </a>
-            </div>
-          </motion.div>
-
-          {/* Right Column: Asymmetric Stacked Studio Mockup */}
-          <motion.div
-            initial={{ opacity: 0, y: 22 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.1, ease: 'easeOut' }}
-            className="lg:col-span-5 relative"
-          >
-            <div className="relative mx-auto max-w-md lg:max-w-none">
-              {/* Back Card: Responsive Website Preview */}
-              <motion.div
-                whileHover={{ y: -4, rotate: -0.5 }}
-                transition={{ type: 'spring', stiffness: 260, damping: 20 }}
-                className="border border-[#0A0A0A] bg-[#F6F6F6] p-4 sm:p-5"
-              >
-                <div className="flex items-center justify-between border-b border-[#E5E5E5] pb-3 mb-4">
-                  <div className="flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#0A0A0A]" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#E5E5E5] border border-[#0A0A0A]" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#DC2626]" />
-                  </div>
-                  <span className="text-[11px] font-mono text-[#525252]">
-                    pixevstudio.vercel.app
-                  </span>
-                </div>
-                <div className="space-y-3 bg-white border border-[#E5E5E5] p-4">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-semibold uppercase tracking-widest text-[#DC2626]">
-                      Web Build
-                    </span>
-                    <span className="text-[11px] text-[#525252]">99/100 Lighthouse</span>
-                  </div>
-                  <div className="font-display text-lg font-bold text-[#0A0A0A]">
-                    Responsive Landing &amp; Web Apps
-                  </div>
-                  <div className="grid grid-cols-3 gap-2 pt-1">
-                    <div className="h-12 bg-[#F6F6F6] border border-[#E5E5E5]" />
-                    <div className="h-12 bg-[#F6F6F6] border border-[#E5E5E5]" />
-                    <div className="h-12 bg-[#0A0A0A]" />
-                  </div>
-                </div>
-              </motion.div>
-
-              {/* Front Overlapping Card: Custom Event Poster */}
-              <motion.div
-                whileHover={{ y: -6, rotate: 1 }}
-                transition={{ type: 'spring', stiffness: 260, damping: 20 }}
-                className="mt-4 sm:-mt-8 sm:ml-12 border border-[#0A0A0A] bg-[#0A0A0A] text-white p-5 relative z-10"
-              >
-                <div className="flex items-center justify-between mb-3">
-                  <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-[#DC2626]">
-                    <Sparkles className="w-3.5 h-3.5" />
-                    Poster &amp; Visual Kit
-                  </span>
-                  <span className="text-[11px] text-neutral-400">Print + Social</span>
-                </div>
-                <div className="font-display text-xl font-bold leading-snug">
-                  SYMPOSIUM &amp; BRAND LAUNCH PACKS
-                </div>
-                <p className="text-xs text-neutral-300 mt-2">
-                  High-contrast typography, QR standees, and Instagram carousels
-                  matched to your site.
-                </p>
-              </motion.div>
-            </div>
-          </motion.div>
+      {enabled && (
+        <canvas
+          ref={canvas}
+          aria-hidden="true"
+          className={`absolute inset-0 -z-10 h-full w-full transition-opacity duration-500 ${ready ? '' : 'opacity-0'}`}
+        />
+      )}
+      <div className="shell grid gap-x-16 gap-y-12 pb-16 pt-11 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,1fr)] lg:items-center lg:pb-16 lg:pt-8">
+        <div ref={quiet}>
+          <HeroWords />
         </div>
 
-        {/* Micro-Stats Bar */}
-        <div className="mt-14 pt-6 border-t border-[#E5E5E5] grid grid-cols-2 md:grid-cols-4 gap-4">
-          {STATS.map((stat) => (
-            <div
-              key={stat}
-              className="flex items-center gap-2.5 text-xs sm:text-sm font-medium text-[#0A0A0A]"
-            >
-              <span className="w-1.5 h-1.5 bg-[#DC2626] shrink-0" />
-              <span>{stat}</span>
+        <div className="min-w-0">
+          <div className="studio">
+            <div role="group" aria-label="Show this design as" className="flex flex-wrap justify-center">
+              {HERO_FORMATS.map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={format === id}
+                  onClick={() => {
+                    touched.current = true;
+                    setFormat(id);
+                  }}
+                  className={`choice max-[359px]:!gap-1.5 max-[359px]:!px-2.5 ${format === id ? 'bg-white text-black' : 'hover:bg-red-deep'}`}
+                >
+                  <FormatIcon id={id} />
+                  {FORMATS[id].label}
+                </button>
+              ))}
             </div>
-          ))}
+
+            <div
+              ref={anchor}
+              // Not when a finger only scrolled over it: the browser cancels that touch.
+              onPointerUp={() => {
+                touched.current = true;
+              }}
+              className={enabled ? 'turnable' : ''}
+              {...(ready && {
+                role: 'img',
+                'aria-label': `${FORMATS[format].label} design for ${design.title.trim() || 'your event'}, in 3D`,
+              })}
+            >
+              <div
+                aria-hidden={ready}
+                className={`transition-opacity duration-300 ${ready ? 'pointer-events-none opacity-0' : ''}`}
+              >
+                <LivePiece design={design} format={format} covered={ready} />
+              </div>
+            </div>
+
+            <fieldset className="samples">
+              <legend className="sr-only">Start from a sample</legend>
+              {SAMPLES.map((sample) => (
+                <label key={sample.id} title={sample.name} className="sample">
+                  <input
+                    type="radio"
+                    name="sample"
+                    checked={design.art === sample.id}
+                    onChange={() => pickSample(sample)}
+                  />
+                  <span className="sr-only">{sample.name}</span>
+                  <span className="sample-picture">
+                    <Thumb
+                      kind={sample.id}
+                      seed={sample.title.toLowerCase()}
+                      ink={inkById(ownInk ? design.ink : sample.ink)}
+                    />
+                  </span>
+                </label>
+              ))}
+            </fieldset>
+          </div>
+
+          <div className="mt-4">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-x-6">
+              <h2 className="subheading">Now try it with yours</h2>
+              {/* Takes its place from the start, so nothing moves when the 3D is ready. */}
+              {enabled && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    touched.current = true;
+                    scene.current?.turn();
+                  }}
+                  className={`link inline-flex min-h-[2.75rem] items-center gap-2 ${ready ? '' : 'invisible'}`}
+                >
+                  <RotateCw aria-hidden="true" className="h-5 w-5" />
+                  Drag it, or spin it
+                </button>
+              )}
+            </div>
+            <div className="grid gap-3 sm:grid-cols-[1.4fr_1.2fr_1fr]">
+              {FIELDS.map(({ key, label, max }) => (
+                <label key={key} className="block font-medium leading-tight">
+                  <span className="mb-1.5 block">{label}</span>
+                  <input
+                    className="field !border-white"
+                    type="text"
+                    autoComplete="off"
+                    maxLength={max}
+                    value={design[key]}
+                    enterKeyHint="done"
+                    onFocus={(event) => event.target.select()}
+                    onKeyDown={(event) => {
+                      // Puts a phone's keyboard away, so the design can be seen.
+                      if (event.key === 'Enter' && !event.nativeEvent.isComposing) event.target.blur();
+                    }}
+                    onChange={(event) => type(key, event.target.value)}
+                  />
+                </label>
+              ))}
+            </div>
+
+            <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-4">
+              <fieldset className="flex min-w-0 flex-wrap items-center min-[400px]:gap-1">
+                <legend className="sr-only">Colours</legend>
+                {INKS.map((ink) => (
+                  <label
+                    key={ink.id}
+                    title={ink.name}
+                    className="relative grid h-11 w-11 cursor-pointer place-items-center max-[359px]:w-10"
+                  >
+                    <input
+                      type="radio"
+                      name="ink"
+                      className="peer absolute inset-0 cursor-pointer opacity-0"
+                      checked={design.ink === ink.id}
+                      onChange={() => {
+                        setOwnInk(true);
+                        edit({ ink: ink.id });
+                      }}
+                    />
+                    <span className="sr-only">{ink.name}</span>
+                    <span
+                      aria-hidden="true"
+                      className="ink h-8 w-8 rounded-full border-2 border-white outline outline-0 outline-offset-[3px] outline-white peer-checked:outline-[3px] peer-focus-visible:outline-[3px] peer-focus-visible:outline-black"
+                      style={{
+                        background: `linear-gradient(135deg, ${ink.bg} 50%, ${ink.art.strong} 50%)`,
+                      }}
+                    />
+                  </label>
+                ))}
+              </fieldset>
+
+              <button
+                type="button"
+                onClick={askForThis}
+                className="link ml-auto inline-flex min-h-[2.75rem] items-center gap-2"
+              >
+                Ask us to make this
+                <ArrowDown aria-hidden="true" className="h-5 w-5" />
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </section>

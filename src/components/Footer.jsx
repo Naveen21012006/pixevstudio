@@ -1,65 +1,61 @@
-import { AtSign } from 'lucide-react';
-import Wordmark from './Wordmark';
+import { STUDIO, instagramUrl } from '../data/studio';
 
-const FOOTER_LINKS = [
+const LINKS = [
+  { label: 'What we make', href: '#what-we-make' },
   { label: 'Work', href: '#work' },
-  { label: 'Services', href: '#services' },
-  { label: 'Pricing', href: '#pricing' },
-  { label: 'Process', href: '#process' },
-  { label: 'Contact', href: '#contact' },
+  { label: 'Prices', href: '#pricing' },
+  { label: 'How it works', href: '#process' },
+  { label: 'Start a project', href: '#contact' },
 ];
+
+const YEAR = new Date().getFullYear();
 
 export default function Footer() {
   return (
-    <footer className="bg-white py-12">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-8 pb-8 border-b border-[#E5E5E5]">
-          <div className="space-y-2">
-            <a href="#top" className="inline-flex items-center gap-2.5">
-              <img
-                src="/logo.png"
-                alt="Pixev Studio mark"
-                className="w-8 h-8 object-contain"
-                onError={(e) => {
-                  e.currentTarget.style.display = 'none';
-                }}
-              />
-              <Wordmark size="md" />
-            </a>
-            <p className="text-sm text-[#525252]">
-              Pixel + Code, built to ship.
-            </p>
-          </div>
-
-          <nav
-            aria-label="Footer"
-            className="flex flex-wrap items-center gap-6 text-sm font-medium text-[#0A0A0A]"
-          >
-            {FOOTER_LINKS.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                className="hover:text-[#DC2626] transition-colors"
-              >
-                {link.label}
-              </a>
-            ))}
+    <footer className="on-dark bg-black py-14 text-white">
+      <div className="shell flex flex-wrap items-end justify-between gap-x-16 gap-y-10">
+        <a href="#top" aria-label="Pixev Studio, back to top" className="flex flex-wrap items-center gap-6">
+          <img
+            src="/brand/mark.png"
+            alt=""
+            width="261"
+            height="240"
+            loading="lazy"
+            className="h-20 w-auto sm:h-24"
+          />
+          <img
+            src="/brand/pixev-studio.png"
+            alt=""
+            width="800"
+            height="297"
+            loading="lazy"
+            className="h-16 w-auto invert sm:h-20"
+          />
+        </a>
+        <nav aria-label="Footer" className="flex flex-wrap gap-x-7 gap-y-1">
+          {LINKS.map((link) => (
             <a
-              href="https://instagram.com/pixevstudio"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-[#DC2626] hover:text-[#B91C1C]"
+              key={link.href}
+              href={link.href}
+              className="py-2 font-medium decoration-red decoration-[3px] underline-offset-8 hover:underline"
             >
-              <AtSign className="w-4 h-4" />
-              @pixevstudio
+              {link.label}
             </a>
-          </nav>
-        </div>
-
-        <div className="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-[#525252]">
-          <p>© 2026 Pixev Studio. Built with React &amp; Vite.</p>
-          <p>Erode, Tamil Nadu • pixevstudio.vercel.app</p>
-        </div>
+          ))}
+        </nav>
+      </div>
+      <div className="shell mt-12 flex flex-wrap justify-between gap-x-10 gap-y-2 text-blush-deep">
+        <p>
+          © {YEAR} {STUDIO.name}, {STUDIO.city}
+        </p>
+        <p className="flex flex-wrap gap-x-6 gap-y-2">
+          <a className="link" href={`mailto:${STUDIO.email}`}>
+            {STUDIO.email}
+          </a>
+          <a className="link" href={instagramUrl} target="_blank" rel="noopener noreferrer">
+            Instagram
+          </a>
+        </p>
       </div>
     </footer>
   );

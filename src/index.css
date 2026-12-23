@@ -2,17 +2,858 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --focus: #000;
+}
+
 @layer base {
   html {
+    scroll-padding-top: 5.5rem;
+    background: #fff;
+    color: #000;
+    accent-color: #dc2626;
+    scrollbar-color: #dc2626 #ffedea;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* See glide() in App.jsx. */
+  html.glide {
     scroll-behavior: smooth;
-    font-family: 'Inter', system-ui, sans-serif;
-    color: #0a0a0a;
-    background-color: #ffffff;
+  }
+
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+
+  /* Two quick taps on an iPhone would zoom in. Two fingers still do. */
+  a,
+  button,
+  label {
+    touch-action: manipulation;
+  }
+
+  body {
+    @apply font-sans text-[1.0625rem] leading-relaxed antialiased;
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background: #000;
+    color: #fff;
+  }
+
+  .bg-black ::selection {
+    background: #dc2626;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    html {
+    html.glide {
       scroll-behavior: auto;
     }
+
+    *,
+    *::before,
+    *::after {
+      /* Not a tiny duration: that would delay the title measuring in
+         fitTitle.js, which reads sizes straight after setting them. */
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+}
+
+@layer components {
+  .shell {
+    @apply mx-auto w-full max-w-[84rem] px-5 sm:px-8 lg:px-12;
+  }
+
+  /* Text and focus rings on red and black grounds */
+  .on-dark {
+    --focus: #fff;
+  }
+
+  .heading {
+    @apply font-display font-extrabold;
+    font-size: clamp(2.5rem, 1.6rem + 3.9vw, 5rem);
+    font-stretch: 72%;
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+  }
+
+  .subheading {
+    @apply font-display font-extrabold;
+    font-size: clamp(1.375rem, 1.2rem + 0.7vw, 1.75rem);
+    font-stretch: 88%;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+  }
+
+  .link {
+    @apply font-semibold underline decoration-2 underline-offset-4;
+    text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+    transition: text-decoration-color 160ms ease;
+  }
+
+  .link:hover {
+    text-decoration-color: currentColor;
+  }
+
+  /* Buttons carry the cut corner of the PIXEV lettering. The shape sits on a
+     pseudo-element so the focus ring is never clipped. */
+  .btn {
+    --cut: 13px;
+    @apply relative isolate inline-flex min-h-[3.25rem] items-center justify-center gap-2.5 px-6 text-center text-[1.0625rem] font-semibold leading-tight;
+    color: var(--btn-fg);
+    transition: transform 160ms var(--ease-out);
+  }
+
+  .btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--btn-bg);
+    clip-path: polygon(
+      0 0,
+      100% 0,
+      100% calc(100% - var(--cut)),
+      calc(100% - var(--cut)) 100%,
+      0 100%
+    );
+    transition: background-color 160ms ease;
+  }
+
+  .btn:active {
+    transform: scale(0.97);
+  }
+
+  @media (hover: hover) {
+    .btn:hover::before {
+      background: var(--btn-hover);
+    }
+  }
+
+  .btn-red {
+    --btn-bg: #dc2626;
+    --btn-hover: #a30f22;
+    --btn-fg: #fff;
+  }
+
+  .btn-black {
+    --btn-bg: #000;
+    --btn-hover: #4a0613;
+    --btn-fg: #fff;
+  }
+
+  .btn-white {
+    --btn-bg: #fff;
+    --btn-hover: #ffd5cf;
+    --btn-fg: #000;
+  }
+
+  .field {
+    @apply block w-full rounded-none border-2 border-black bg-white px-3.5 py-2.5 text-[1.0625rem] leading-snug text-black;
+    caret-color: #dc2626;
+  }
+
+  .field::placeholder {
+    color: #75595d;
+    opacity: 1;
+  }
+
+  .field[aria-invalid='true'] {
+    border-color: #a30f22;
+    background: #ffedea;
+  }
+
+  /* Segmented choices: poster / website / story, filters */
+  .choice {
+    @apply inline-flex min-h-[2.75rem] items-center gap-2 px-4 text-base font-semibold leading-none;
+    transition:
+      background-color 160ms ease,
+      color 160ms ease,
+      transform 160ms var(--ease-out);
+  }
+
+  .choice:active {
+    transform: scale(0.97);
+  }
+}
+
+/* Until Anybody arrives, an ordinary bold face holds its place. Its letters are
+   much wider, so it is scaled down to fill the line and not run off the screen. */
+@font-face {
+  font-family: 'Headline stand-in';
+  src:
+    local('Arial Bold'),
+    local('Roboto Bold'),
+    local('Roboto-Bold'),
+    local('Roboto Regular'),
+    local('Roboto-Regular'),
+    local('Roboto'),
+    local('Helvetica Neue Bold');
+  font-weight: 100 900;
+  size-adjust: 64%;
+}
+
+/* The headline: two lines set to one width. The first is narrow and tall like
+   a poster, the second short and wide like a screen. */
+.lockup {
+  container-type: inline-size;
+  font-family: 'Anybody Variable', sans-serif;
+  letter-spacing: -0.02em;
+}
+
+/* Each line fits exactly. The margin is slack, so it only wraps when somebody
+   enlarges the text. */
+.lockup span {
+  display: block;
+  margin-right: -3%;
+}
+
+.lockup-wall {
+  font-family: 'Anybody Variable', 'Headline stand-in', sans-serif;
+  font-size: 27.6cqw;
+  font-stretch: 56%;
+  font-weight: 800;
+  line-height: 0.86;
+  letter-spacing: 0;
+}
+
+.lockup-web {
+  font-size: 10.05cqw;
+  font-stretch: 150%;
+  font-weight: 900;
+  line-height: 1.08;
+}
+
+/* ---- The piece: one design drawn in any format ---- */
+/* Some browsers can darken any website. Not here: people choose these colours. */
+.piece,
+.cover,
+.drawing,
+.sample-picture,
+.ink {
+  color-scheme: only light;
+}
+
+/* And a picture of a poster doesn't grow with the text size set on the phone. */
+.piece,
+.cover {
+  -webkit-text-size-adjust: none;
+  text-size-adjust: none;
+}
+
+.piece-stage {
+  container-type: inline-size;
+  display: grid;
+  width: 100%;
+  aspect-ratio: 100 / 90;
+  place-items: center;
+}
+
+.piece-box {
+  container-type: inline-size;
+  width: 100%;
+}
+
+.piece {
+  position: relative;
+  width: calc(var(--w) * var(--u));
+  height: calc(var(--h) * var(--u));
+  overflow: hidden;
+  border-radius: calc(var(--r) * var(--u));
+  background: var(--bg);
+  color: var(--fg);
+  transition: background-color 260ms ease;
+  user-select: none;
+}
+
+.piece-stage .piece {
+  box-shadow: 0 calc(1.6 * var(--u)) calc(5 * var(--u)) rgb(74 6 19 / 0.45);
+}
+
+.piece > * {
+  position: absolute;
+}
+
+.piece-art {
+  left: calc(var(--ax) * var(--u));
+  top: calc(var(--ay) * var(--u));
+  width: calc(var(--aw) * var(--u));
+  height: calc(var(--ah) * var(--u));
+  overflow: hidden;
+}
+
+.piece-word {
+  left: calc(var(--x) * var(--u));
+  top: calc(var(--y) * var(--u));
+  font-family: 'Anybody Variable', 'Anek Tamil Variable', sans-serif;
+  font-size: calc(var(--s) * var(--u));
+  font-stretch: calc(var(--wd) * 1%);
+  font-weight: 800;
+  line-height: var(--lh);
+  white-space: nowrap;
+}
+
+.piece-meta {
+  max-width: 90%;
+  overflow: hidden;
+  font-size: calc(var(--ms) * var(--u));
+  font-weight: 600;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.piece-when {
+  left: calc(var(--mx) * var(--u));
+  top: calc(var(--my) * var(--u));
+}
+
+.piece-where {
+  left: calc(var(--nx) * var(--u));
+  top: calc(var(--ny) * var(--u));
+}
+
+.piece-btn {
+  left: calc(var(--bx) * var(--u));
+  top: calc(var(--by) * var(--u));
+  display: grid;
+  width: calc(var(--bw) * var(--u));
+  height: calc(var(--bh) * var(--u));
+  place-items: center;
+  background: var(--fg);
+  color: var(--bg);
+  font-size: calc(2.7 * var(--u));
+  font-weight: 700;
+  line-height: 1;
+  opacity: var(--bo);
+}
+
+.piece-chrome {
+  inset: 0 0 auto;
+  display: flex;
+  height: calc(5 * var(--u));
+  align-items: center;
+  gap: calc(0.9 * var(--u));
+  padding-inline: calc(2 * var(--u));
+  background: #e9dcda;
+  color: #3d2529;
+  opacity: var(--co);
+}
+
+.piece-chrome i {
+  width: calc(1.3 * var(--u));
+  height: calc(1.3 * var(--u));
+  border-radius: 50%;
+  background: #b79c9f;
+}
+
+.piece-chrome span {
+  margin-left: calc(1 * var(--u));
+  font-size: calc(2.1 * var(--u));
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* ---- The design tool: the piece, with the samples down its side. On phones
+   they sit in a grid underneath. ---- */
+.studio {
+  display: grid;
+  gap: 1rem;
+}
+
+.samples {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.625rem;
+}
+
+.sample {
+  position: relative;
+  display: block;
+  aspect-ratio: 5 / 4;
+}
+
+.sample input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  opacity: 0;
+}
+
+.sample-picture {
+  display: block;
+  height: 100%;
+  outline: 0 solid #fff;
+  outline-offset: 3px;
+  box-shadow: 0 6px 14px rgb(74 6 19 / 0.4);
+  transition: transform 220ms var(--ease-out);
+}
+
+.sample input:checked ~ .sample-picture {
+  outline-width: 3px;
+}
+
+.sample input:focus-visible ~ .sample-picture {
+  outline: 3px solid #000;
+  box-shadow: 0 0 0 3px #fff;
+}
+
+@media (hover: hover) {
+  .sample:hover .sample-picture {
+    transform: scale(1.09);
+  }
+}
+
+@media (min-width: 640px) {
+  .studio {
+    grid-template-columns: minmax(0, 32rem) 3.75rem;
+    justify-content: center;
+    column-gap: 1.25rem;
+  }
+
+  .studio > * {
+    grid-column: 1;
+  }
+
+  .studio > .samples {
+    grid-row: 2;
+    grid-column: 2;
+    grid-template-columns: 1fr;
+    grid-auto-rows: minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+
+  .sample {
+    aspect-ratio: auto;
+  }
+}
+
+/* The 3D piece sits behind this box. Dragging sideways turns it; dragging up or
+   down still scrolls the page. */
+.turnable {
+  touch-action: pan-y pinch-zoom;
+  cursor: grab;
+}
+
+.turnable[data-dragging],
+canvas[data-dragging] {
+  cursor: grabbing;
+}
+
+/* In the first screen (FirstScreen.jsx). Next to the design tool the words end up at
+   another height, so on a computer they only show here when the script is late. */
+@media (min-width: 1024px) {
+  .first-words {
+    animation: first-words 1ms 3s both;
+  }
+}
+
+@keyframes first-words {
+  from {
+    visibility: hidden;
+  }
+}
+
+/* ---- The tour: a camera walk through every format ---- */
+/* Dark as well: on phones it shows below the view once the address bar slides away. */
+.tour {
+  position: relative;
+  height: 430svh;
+  background: #1a0307;
+}
+
+.tour-view {
+  position: sticky;
+  top: 4.5rem;
+  height: calc(100svh - 4.5rem);
+  overflow: hidden;
+  background: #1a0307;
+  color: #fff;
+}
+
+/* Night behind the words, so they stay readable whatever passes there. */
+.tour-view::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    0deg,
+    rgb(26 3 7 / 0.96) 8rem,
+    rgb(26 3 7 / 0.88) 13rem,
+    transparent 19rem
+  );
+}
+
+.tour-words {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding-bottom: 1.25rem;
+  pointer-events: none;
+}
+
+.tour-captions {
+  display: grid;
+}
+
+.tour-caption {
+  grid-area: 1 / 1;
+  align-self: end;
+  max-width: 34rem;
+}
+
+.tour-caption .heading {
+  font-size: min(clamp(2.75rem, 2rem + 3.4vw, 5.5rem), 17vh);
+}
+
+/* Beside the object when the screen is wider than it is tall. The same test
+   decides how the set is laid out in sizesScene.js. */
+@media (min-aspect-ratio: 1/1) {
+  .tour-view::after {
+    --edge: max(3rem, 50% - 39rem);
+    --dark: min(6rem, 9vw);
+    --dim: min(19rem, 30vw);
+    --clear: min(33rem, 48vw);
+    background:
+      linear-gradient(
+        90deg,
+        rgb(26 3 7 / 0.95) calc(var(--edge) + var(--dark)),
+        rgb(26 3 7 / 0.84) calc(var(--edge) + var(--dim)),
+        transparent calc(var(--edge) + var(--clear))
+      ),
+      linear-gradient(0deg, rgb(26 3 7 / 0.88) 1rem, transparent min(9rem, 20vh));
+  }
+
+  .tour-words {
+    padding-bottom: min(2rem, 3vh);
+  }
+
+  .tour-captions {
+    margin-block: 14vh auto;
+  }
+
+  .tour-caption {
+    max-width: min(22rem, 34vw);
+    align-self: start;
+  }
+}
+
+/* Little height, which also happens when somebody zooms in a lot. The words have to
+   fit between the header and the row of stops, or the heading is cut off. */
+@media (min-aspect-ratio: 1/1) and (max-height: 21rem),
+  (min-aspect-ratio: 1/1) and (max-width: 42rem) and (max-height: 25rem) {
+  .tour-captions {
+    margin-block: 0.5rem auto;
+  }
+
+  .tour-caption .heading {
+    font-size: 1.75rem;
+  }
+
+  .tour-caption p {
+    margin-top: 0.25rem;
+    font-size: 1rem;
+    line-height: 1.3;
+  }
+}
+
+@media (min-aspect-ratio: 1/1) and (max-height: 16.5rem),
+  (min-aspect-ratio: 1/1) and (max-width: 639px) and (max-height: 21.5rem) {
+  .tour-caption p + p {
+    display: none;
+  }
+}
+
+/* Here the words have to cross the picture, so more of it goes dark. */
+@media (min-aspect-ratio: 1/1) and (max-width: 639px) and (max-height: 21.5rem) {
+  .tour-view::after {
+    --dark: 6rem;
+    --dim: 19rem;
+    --clear: 33rem;
+  }
+
+  .tour-caption {
+    max-width: 20rem;
+  }
+}
+
+/* The other captions are only clear, not hidden, so a screen reader gets them all. */
+.tour-caption {
+  transition:
+    opacity 260ms ease,
+    transform 420ms var(--ease-out);
+}
+
+.tour-caption[data-active='false'] {
+  opacity: 0;
+  transform: translateY(14px);
+}
+
+.tour-caption[data-active='true'] {
+  transition:
+    opacity 320ms ease 120ms,
+    transform 520ms var(--ease-out) 120ms;
+}
+
+/* ---- The logo being built. On phones it stays under the header while the steps
+   pass below it. ---- */
+.logo-build {
+  position: relative;
+  z-index: 1;
+  height: 17rem;
+  background: #000;
+}
+
+@media (max-width: 1023px) and (min-height: 600px) {
+  .logo-build {
+    position: sticky;
+    top: 4.5rem;
+    height: min(18rem, 34svh);
+  }
+
+  .logo-build::after {
+    content: '';
+    position: absolute;
+    inset: 100% 0 auto;
+    height: 2rem;
+    background: linear-gradient(#000, transparent);
+    pointer-events: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .logo-build {
+    height: 24rem;
+    margin-top: 2rem;
+  }
+}
+
+/* ---- The wall: every format side by side ---- */
+.wall {
+  display: flex;
+  gap: 1.25rem;
+  align-items: flex-start;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  padding-block: 1rem 1.5rem;
+}
+
+.wall > li {
+  flex: none;
+  width: calc(var(--ratio) * clamp(17rem, 46vh, 22rem));
+  scroll-snap-align: center;
+}
+
+@media (min-width: 1024px) {
+  .wall {
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 2.1%;
+    overflow: visible;
+    padding-block: 0;
+  }
+
+  .wall > li {
+    width: auto;
+    flex: var(--share) 1 0;
+  }
+}
+
+/* ---- Work: a justified gallery. Every cover in a row is the same height and
+   as wide as its format needs. 26% puts two in a row. ---- */
+.gallery {
+  display: grid;
+  gap: 3rem 1.5rem;
+}
+
+@media (min-width: 768px) {
+  .gallery {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .gallery > li {
+    flex: var(--ratio) 1 calc(var(--ratio) * 26%);
+    max-width: calc(var(--ratio) * 34rem);
+  }
+}
+
+.cover {
+  container-type: inline-size;
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+}
+
+/* Covers lean towards the cursor, with the picture sliding inside them. */
+.tilt {
+  display: block;
+  transform: perspective(900px) rotateX(calc(var(--ty, 0) * -7deg))
+    rotateY(calc(var(--tx, 0) * 9deg));
+  transition: transform 500ms var(--ease-out);
+}
+
+.tilt[data-live] {
+  transition-duration: 90ms;
+}
+
+/* The layers of a picture slide against each other, nearer ones further. In an
+   SVG, 1px is 1% of the picture. */
+.tilt [data-layer] {
+  transform: translate(
+    calc(var(--tx, 0) * var(--depth) * 1px),
+    calc(var(--ty, 0) * var(--depth) * 0.7px)
+  );
+  transition: transform 500ms var(--ease-out);
+}
+
+.tilt[data-live] [data-layer] {
+  transition-duration: 90ms;
+}
+
+.tilt [data-layer='0'] {
+  --depth: -1.6;
+}
+
+.tilt [data-layer='1'] {
+  --depth: 0.4;
+}
+
+.tilt [data-layer='2'] {
+  --depth: 2;
+}
+
+.tilt [data-layer='3'] {
+  --depth: 4;
+}
+
+/* ---- Project details ---- */
+.sheet {
+  width: min(60rem, calc(100vw - 2rem));
+  max-width: none;
+  max-height: min(48rem, calc(100dvh - 2rem));
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: #fff;
+  color: #000;
+  opacity: 0;
+  transform: translateY(16px) scale(0.98);
+  transition:
+    opacity 180ms var(--ease-out),
+    transform 240ms var(--ease-out),
+    overlay 240ms allow-discrete,
+    display 240ms allow-discrete;
+}
+
+.sheet[open] {
+  opacity: 1;
+  transform: none;
+}
+
+.sheet::backdrop {
+  background: rgb(74 6 19 / 0);
+  transition:
+    background-color 240ms ease,
+    overlay 240ms allow-discrete,
+    display 240ms allow-discrete;
+}
+
+.sheet[open]::backdrop {
+  background: rgb(74 6 19 / 0.82);
+}
+
+@starting-style {
+  .sheet[open] {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+
+  .sheet[open]::backdrop {
+    background: rgb(74 6 19 / 0);
+  }
+}
+
+/* ---- Opening rows: price details on phones, questions ---- */
+.fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows 260ms var(--ease-out),
+    visibility 0s 260ms;
+}
+
+.fold[data-open='true'] {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition: grid-template-rows 260ms var(--ease-out);
+}
+
+.fold > div {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* ---- Windows contrast themes take away every background colour, so whatever is
+   only shown by one gets a border or keeps its own colours. ---- */
+@media (forced-colors: active) {
+  .btn,
+  .choice,
+  #pricing [aria-pressed] {
+    border: 1px solid;
+  }
+
+  [aria-pressed='true'],
+  [aria-pressed='true'] * {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  [name='ink'] ~ span,
+  .tour [role='group'] button > :last-child {
+    forced-color-adjust: none;
+    outline-color: CanvasText !important;
+  }
+
+  .sample input:focus-visible ~ .sample-picture,
+  [name='ink']:focus-visible ~ span {
+    outline: 3px dashed Highlight !important;
+  }
+
+  img[src^='/brand/pixev'] {
+    forced-color-adjust: none;
+    background: #fff;
   }
 }
