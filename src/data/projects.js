@@ -5,6 +5,8 @@ export const PROJECT_CATEGORIES = [
   { id: 'Bundles', label: 'Both together' },
 ];
 
+// sample: true marks a made-up project that shows what the studio can make. The site
+// labels it as a sample. A real project has a client instead.
 // liveUrl: paste the finished site's address and a "Visit the site" button appears.
 // image: put a photo or screenshot in public/work/ and set '/work/name.jpg'. It
 // replaces the drawn cover.
@@ -38,7 +40,7 @@ export const PROJECTS = [
     name: 'Kaveri Turf & Arena',
     what: 'Booking portal',
     category: 'Web Dev',
-    client: 'Kaveri Sports Arena, Erode',
+    sample: true,
     year: '2026',
     summary:
       'A booking website made for phones. Players see which slots are free, book one and get it confirmed on WhatsApp.',
@@ -82,7 +84,7 @@ export const PROJECTS = [
     name: 'Kova Roasters',
     what: 'Brand launch poster pack',
     category: 'Posters & Branding',
-    client: 'Kova Specialty Coffee',
+    sample: true,
     year: '2026',
     summary:
       'Posters, menu flyers and Instagram carousels for the launch of a pop-up coffee shop.',
@@ -104,7 +106,7 @@ export const PROJECTS = [
     name: 'MedTrack Clinic',
     what: 'Admin dashboard',
     category: 'Web Dev',
-    client: 'MedTrack Diagnostics',
+    sample: true,
     year: '2026',
     summary:
       "A dashboard where clinic staff follow appointments, lab reports and the day's income.",
@@ -126,7 +128,7 @@ export const PROJECTS = [
     name: 'Raghav Menon',
     what: 'Creator portfolio and media kit',
     category: 'Bundles',
-    client: 'Raghav Menon (Filmmaker)',
+    sample: true,
     year: '2026',
     summary:
       "A simple site for a filmmaker's video reels, with YouTube thumbnail templates and a rate card that sponsors can download.",

@@ -54,13 +54,17 @@ export default function ProjectModal({ project, onClose, onEnquire }) {
               {shown.name}
             </h2>
             <p className="mt-2 text-lg text-soft">
-              {shown.what} for {shown.client}, {shown.year}. Done in {shown.days}.
+              {shown.sample
+                ? `${shown.what}. This is a sample, not a client's project. A job like this takes about ${shown.days}.`
+                : `${shown.what} for ${shown.client}, ${shown.year}. Done in ${shown.days}.`}
             </p>
             <p className="mt-6 max-w-[62ch] text-lg">{shown.summary}</p>
 
             <div className="mt-8 grid gap-6">
               <div>
-                <h3 className="font-bold">What we delivered</h3>
+                <h3 className="font-bold">
+                  {shown.sample ? 'What you would get' : 'What we delivered'}
+                </h3>
                 <ul className="mt-2 list-disc space-y-1 pl-5 marker:text-red">
                   {shown.deliverables.map((item) => (
                     <li key={item}>{item}</li>
@@ -68,7 +72,9 @@ export default function ProjectModal({ project, onClose, onEnquire }) {
                 </ul>
               </div>
               <div>
-                <h3 className="font-bold">Made with</h3>
+                <h3 className="font-bold">
+                  {shown.sample ? 'What we would use' : 'Made with'}
+                </h3>
                 <p className="mt-2">{shown.tools.join(', ')}</p>
               </div>
             </div>
@@ -82,7 +88,7 @@ export default function ProjectModal({ project, onClose, onEnquire }) {
                   dialog.current.close();
                   onEnquire({
                     source: 'project',
-                    note: `I'd like something like your ${shown.name} project (${shown.what}).`,
+                    note: `I'd like something like your ${shown.name} ${shown.sample ? 'sample' : 'project'} (${shown.what}).`,
                   });
                 }}
               >

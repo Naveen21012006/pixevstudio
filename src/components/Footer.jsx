@@ -1,4 +1,4 @@
-import { STUDIO, instagramUrl } from '../data/studio';
+import { STUDIO, instagramUrl, whatsappUrl } from '../data/studio';
 
 const LINKS = [
   { label: 'What we make', href: '#what-we-make' },
@@ -49,8 +49,13 @@ export default function Footer() {
           © {YEAR} {STUDIO.name}, {STUDIO.city}
         </p>
         <p className="flex flex-wrap gap-x-6 gap-y-2">
-          <a className="link" href={`mailto:${STUDIO.email}`}>
-            {STUDIO.email}
+          {STUDIO.email && (
+            <a className="link" href={`mailto:${STUDIO.email}`}>
+              {STUDIO.email}
+            </a>
+          )}
+          <a className="link" href={whatsappUrl()} target="_blank" rel="noopener noreferrer">
+            WhatsApp
           </a>
           <a className="link" href={instagramUrl} target="_blank" rel="noopener noreferrer">
             Instagram

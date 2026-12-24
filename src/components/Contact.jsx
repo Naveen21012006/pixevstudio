@@ -106,11 +106,13 @@ export default function Contact({ enquiry, onChange }) {
               </a>{' '}
               on Instagram
             </li>
-            <li>
-              <a className="link" href={`mailto:${STUDIO.email}`}>
-                {STUDIO.email}
-              </a>
-            </li>
+            {STUDIO.email && (
+              <li>
+                <a className="link" href={`mailto:${STUDIO.email}`}>
+                  {STUDIO.email}
+                </a>
+              </li>
+            )}
           </ul>
         </div>
 
@@ -199,10 +201,12 @@ export default function Contact({ enquiry, onChange }) {
               <MessageCircle aria-hidden="true" className="h-5 w-5" />
               Send on WhatsApp
             </button>
-            <button type="button" onClick={() => send('email')} className="btn btn-black w-full sm:w-auto">
-              <Mail aria-hidden="true" className="h-5 w-5" />
-              Send by email
-            </button>
+            {STUDIO.email && (
+              <button type="button" onClick={() => send('email')} className="btn btn-black w-full sm:w-auto">
+                <Mail aria-hidden="true" className="h-5 w-5" />
+                Send by email
+              </button>
+            )}
           </div>
           <p role="status" className="mt-4 min-h-[1.5rem] leading-snug text-soft">
             {sentTo === 'WhatsApp' &&

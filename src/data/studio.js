@@ -1,11 +1,13 @@
 // One place for every contact detail on the site.
 // Check these before publishing: the enquiry form sends people to this
-// WhatsApp number and email address.
+// WhatsApp number.
+// email: empty until there is a mailbox that somebody reads. Fill it in and the
+// address and the "Send by email" button appear.
 export const STUDIO = {
   name: 'Pixev Studio',
   city: 'Erode, Tamil Nadu',
   whatsapp: '919360989559', // country code + number, digits only
-  email: 'hello@pixevstudio.in',
+  email: '',
   instagram: 'pixevstudio',
 };
 
