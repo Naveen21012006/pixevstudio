@@ -43,7 +43,16 @@ export default function ProjectModal({ project, onClose, onEnquire }) {
           <div className="relative aspect-video sm:aspect-auto">
             <div className="absolute inset-0">
               {shown.image ? (
-                <img src={shown.image} alt="" className="h-full w-full object-cover" />
+                <picture className="contents">
+                  {shown.imageTall && (
+                    <source media="(min-width: 640px)" srcSet={shown.imageTall} />
+                  )}
+                  <img
+                    src={shown.image}
+                    alt=""
+                    className="h-full w-full bg-black object-cover object-left-top"
+                  />
+                </picture>
               ) : (
                 <Art kind={shown.art} seed={shown.id} ink={inkById(shown.ink)} />
               )}
@@ -56,7 +65,7 @@ export default function ProjectModal({ project, onClose, onEnquire }) {
             <p className="mt-2 text-lg text-soft">
               {shown.sample
                 ? `${shown.what}. This is a sample, not a client's project. A job like this takes about ${shown.days}.`
-                : `${shown.what} for ${shown.client}, ${shown.year}. Done in ${shown.days}.`}
+                : `${shown.what} for ${shown.client}, ${shown.year}.${shown.days && ` Done in ${shown.days}.`}`}
             </p>
             <p className="mt-6 max-w-[62ch] text-lg">{shown.summary}</p>
 

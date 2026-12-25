@@ -23,7 +23,7 @@ export default function Cover({ project }) {
 
   if (project.image) {
     return (
-      <span className="cover" style={{ aspectRatio: `${shape.w} / ${shape.h}` }}>
+      <span className="cover bg-black" style={{ aspectRatio: `${shape.w} / ${shape.h}` }}>
         <img
           src={project.image}
           alt=""

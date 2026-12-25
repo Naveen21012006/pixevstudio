@@ -7,9 +7,10 @@ export const PROJECT_CATEGORIES = [
 
 // sample: true marks a made-up project that shows what the studio can make. The site
 // labels it as a sample. A real project has a client instead.
+// days: how long it took. Left empty, the site doesn't mention it.
 // liveUrl: paste the finished site's address and a "Visit the site" button appears.
 // image: put a photo or screenshot in public/work/ and set '/work/name.jpg'. It
-// replaces the drawn cover.
+// replaces the drawn cover. imageTall is a tall one for the details window.
 // art and ink: the picture on the drawn cover (any file name in lib/art) and its
 // colours (see lib/design.js).
 export const PROJECTS = [
@@ -58,26 +59,25 @@ export const PROJECTS = [
     ink: 'leaf',
   },
   {
-    id: 'event-quotation-app',
-    name: 'AURA Events',
-    what: 'Quotation web app',
+    id: 'finemedia',
+    name: 'Finemedia',
+    what: 'LED wall booking website',
     category: 'Web Dev',
-    client: 'Aura Decor & Events',
+    client: 'Finemedia Event Production Studio',
     year: '2026',
     summary:
-      'A web app where clients choose their stage, lighting and catering, then get the quotation as a PDF or on WhatsApp.',
+      'A one-page site for a studio that rents out LED walls and runs weddings, concerts and company events. Visitors see which dates are taken, then send a booking request.',
     deliverables: [
-      'A quotation form in easy steps',
-      'A price sheet the team can change',
-      'A summary to print or send on WhatsApp',
-      'A layout that fits phones',
+      'A booking form for the date, the venue and the size of the wall',
+      'A list of dates already taken, which the form turns down',
+      'Four services, each one a shortcut into the form',
+      'A light and a dark theme',
     ],
-    tools: ['React', 'Tailwind CSS', 'Supabase', 'Vercel'],
-    days: '2 weeks',
-    liveUrl: '',
-    image: '',
-    art: 'wedding',
-    ink: 'rani',
+    tools: ['React', 'Tailwind CSS', 'Vercel'],
+    days: '',
+    liveUrl: 'https://finemedialed-eta.vercel.app/',
+    image: '/work/finemedia.webp',
+    imageTall: '/work/finemedia-tall.webp',
   },
   {
     id: 'brand-launch-posters',

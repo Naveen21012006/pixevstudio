@@ -7,7 +7,7 @@ import { PROJECTS, PROJECT_CATEGORIES } from '../data/projects';
 const HANGING_ORDER = [
   'symposium-kit',
   'brand-launch-posters',
-  'event-quotation-app',
+  'finemedia',
   'local-booking-portal',
   'admin-dashboard',
   'creator-portfolio',
@@ -47,7 +47,7 @@ export default function Portfolio({ onSelectProject }) {
             <h2 className="heading">Work</h2>
             <p className="mt-5 max-w-[36rem] text-xl leading-snug">
               Open a project to read the details. The ones marked as samples show what
-              we can make and weren&apos;t made for a client. The covers are illustrations.
+              we can make and weren&apos;t made for a client. The drawn covers are illustrations.
             </p>
           </div>
           <div role="group" aria-label="Filter work" className="flex flex-wrap">
@@ -82,7 +82,13 @@ export default function Portfolio({ onSelectProject }) {
                 <span className="mt-1 block text-soft">
                   {project.sample
                     ? `Sample: ${project.what.toLowerCase()}, about ${project.days}`
-                    : `${project.what}, made in ${project.days}`}
+                    : [
+                        project.what,
+                        project.days && `made in ${project.days}`,
+                        project.liveUrl && 'live now',
+                      ]
+                        .filter(Boolean)
+                        .join(', ')}
                 </span>
               </button>
             </li>
