@@ -23,6 +23,7 @@ export function createCubes(stage, { size, depth, detail = 2, color }) {
   let wave = null; // a new colour on its way
   let mesh = null;
   let cubes = [];
+  let cover = null; // the box around something that hangs in front of the cubes
 
   // Each cube: { x, y, tone, rest, freedom, platform }. rest is its own height,
   // freedom (0 to 1) how much it may move, platform the name of the group it
@@ -90,6 +91,15 @@ export function createCubes(stage, { size, depth, detail = 2, color }) {
     return height;
   }
 
+  // How high a cube can stand before it touches what hangs over it.
+  function roofOver({ x, y }) {
+    if (!cover) return Infinity;
+    const { min, max } = cover;
+    const half = size / 2;
+    const under = x + half > min.x && x - half < max.x && y + half > min.y && y - half < max.y;
+    return under ? min.z - 0.05 : Infinity;
+  }
+
   function update(dt) {
     let moving = false;
     if (wave) {
@@ -109,14 +119,16 @@ export function createCubes(stage, { size, depth, detail = 2, color }) {
     const matrices = mesh.instanceMatrix.array;
     for (let i = 0; i < cubes.length; i += 1) {
       const cube = cubes[i];
+      const roof = roofOver(cube);
       if (cube.platform) {
         cube.z = platforms[cube.platform] ?? 0;
       } else if (intro < 1) {
         const wait = Math.hypot(cube.x - origin.x, cube.y - origin.y) * 0.045;
         const t = Math.min(1, Math.max(0, intro * 1.55 - wait));
-        cube.z = heightOf(cube) - 1.9 * (1 - t) ** 3;
+        cube.z = Math.min(heightOf(cube) - 1.9 * (1 - t) ** 3, roof);
       } else {
-        const next = damp(cube.z, heightOf(cube), 9, dt);
+        const goal = Math.min(heightOf(cube), roof);
+        const next = Math.min(damp(cube.z, goal, 9, dt), roof);
         if (Math.abs(next - cube.z) > 0.0006) moving = true;
         cube.z = next;
       }
@@ -150,6 +162,10 @@ export function createCubes(stage, { size, depth, detail = 2, color }) {
     tint,
     ripple,
     platforms, // the height of each platform, by name
+    // Keeps the cubes out of this box, a THREE.Box3 that may change all the time.
+    cover(box) {
+      cover = box;
+    },
     // The first time they show, the cubes rise in a wave from this point.
     enter(from) {
       Object.assign(origin, from);

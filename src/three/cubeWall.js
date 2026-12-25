@@ -103,6 +103,7 @@ export function createCubeWall(stage, { room, quiet = [], origin = { x: 0, y: 0 
       ground.left = 1;
       cubes.tint(next.cube, origin);
     },
+    cover: cubes.cover,
     ripple: cubes.ripple,
     hover: cubes.hover,
     leave: cubes.leave,

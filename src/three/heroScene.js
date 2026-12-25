@@ -58,6 +58,9 @@ export function createHeroScene({
   scene.add(holder);
   const objects = {};
   const pictures = {};
+  const solids = {}; // the parts of each object that a cube could go through
+  const space = new THREE.Box3(); // the room the piece takes up right now
+  wall.cover(space);
   const spin = createSpin(anchor, stage.wake);
   const flip = { value: 1, from: format, to: format };
   // The picture springs open when the piece has turned to the front.
@@ -91,6 +94,8 @@ export function createHeroScene({
 
     SHOWN.forEach((id) => {
       castAll(objects[id]);
+      solids[id] = [];
+      objects[id].traverse((node) => node.castShadow && solids[id].push(node));
       pictures[id] = makeDiorama(layers, FORMATS[id], id === 'poster');
       objects[id].userData.face.add(pictures[id]);
       objects[id].userData.picture = pictures[id];
@@ -205,6 +210,9 @@ export function createHeroScene({
     camera.position.set(look.x * 0.55, look.y * 0.35, distance);
     camera.lookAt(0, 0, 0);
     const springing = openPicture(dt, shown);
+    space.makeEmpty();
+    // Paper bends, so there every point counts. The others are boxes themselves.
+    solids[shown].forEach((part) => space.expandByObject(part, shown === 'poster'));
     return (
       spinning ||
       springing ||
@@ -322,8 +330,9 @@ export function createHeroScene({
         }
       },
       frame(dt) {
-        const wallMoving = wall.update(dt);
+        // The piece goes first: the cubes make room for it.
         const pieceMoving = movePiece(dt);
+        const wallMoving = wall.update(dt);
         return wallMoving || pieceMoving;
       },
     });
