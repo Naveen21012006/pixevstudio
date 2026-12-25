@@ -37,14 +37,17 @@ function PlanDetail({ plan, extras, onToggleExtra, onAsk }) {
             >
               <input
                 type="checkbox"
+                autoComplete="off"
                 className="mt-0.5 h-5 w-5 shrink-0"
                 checked={extras.includes(extra.name)}
                 onChange={() => onToggleExtra(extra.name)}
               />
-              <span className="grid flex-1 grid-cols-[1fr_auto] gap-x-3 max-sm:grid-cols-1">
-                <span>{extra.name}</span>
-                <span className="tabular-nums text-soft">{extra.price}</span>
-                {extra.note && <span className="col-span-full text-soft">{extra.note}</span>}
+              <span className="flex flex-1 flex-wrap gap-x-3 max-sm:flex-col">
+                <span className="sm:flex-1">{extra.name}</span>
+                <span className="tabular-nums text-soft sm:ml-auto sm:whitespace-nowrap">
+                  {extra.price}
+                </span>
+                {extra.note && <span className="w-full text-soft">{extra.note}</span>}
               </span>
             </label>
           ))}
@@ -99,7 +102,7 @@ export default function Pricing({ onEnquire }) {
     <section id="pricing" className="bg-blush py-20 lg:py-28">
       <div className="shell">
         <div className="grid gap-x-16 gap-y-5 lg:grid-cols-[1.1fr_1fr] lg:items-end">
-          <h2 className="heading">Clear prices, no&nbsp;surprises</h2>
+          <h2 className="heading">Clear prices, no surprises</h2>
           <p className="max-w-[36rem] text-xl leading-snug">
             Pick the closest fit to see what&apos;s included. Each price is a range.
             We agree one fixed price with you before any work starts.
@@ -120,13 +123,13 @@ export default function Pricing({ onEnquire }) {
                           type="button"
                           aria-pressed={isSelected}
                           onClick={(event) => select(plan.id, event.currentTarget)}
-                          className={`grid w-full grid-cols-[1fr_auto] items-center gap-x-5 px-4 py-4 text-left transition-colors duration-150 sm:px-5 ${
+                          className={`flex w-full flex-wrap items-center justify-between gap-x-5 px-4 py-4 text-left transition-colors duration-150 sm:px-5 ${
                             isSelected
                               ? 'bg-red text-white'
                               : 'bg-white hover:bg-blush-deep'
                           }`}
                         >
-                          <span className="leading-snug">
+                          <span className="flex-1 leading-snug">
                             <span className="block text-lg font-bold leading-snug">
                               {holdSlash(plan.name)}
                             </span>
@@ -139,7 +142,9 @@ export default function Pricing({ onEnquire }) {
                             className="whitespace-nowrap text-right font-display text-lg font-bold leading-[1.15] sm:text-2xl"
                             style={{ fontStretch: '76%' }}
                           >
-                            {plan.price}
+                            {plan.price.replace('+', '')}
+                            {/* The plus of the display font is as small as a dot. */}
+                            {plan.price.endsWith('+') && <span className="font-sans">+</span>}
                           </span>
                         </button>
                         <div className="fold lg:hidden" data-open={isSelected}>

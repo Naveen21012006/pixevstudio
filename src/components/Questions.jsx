@@ -4,7 +4,7 @@ import { Plus } from 'lucide-react';
 const QUESTIONS = [
   {
     q: 'Do I have to pay for hosting?',
-    a: "No. We put your site online for you, with free hosting and a free web address. If you'd like your own domain name, it costs about ₹500 to ₹1,500 a year and you pay the provider directly. We can set it up for ₹500 to ₹1,000.",
+    a: "Not for a website. We put it online for you, with free hosting and a free web address. A web app with a database can have a monthly cost, which we agree with you before any work starts. If you'd like your own domain name, it costs about ₹500 to ₹1,500 a year and you pay the provider directly. We can set it up for ₹500 to ₹1,000.",
   },
   {
     q: 'How long will it take?',

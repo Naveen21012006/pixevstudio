@@ -35,7 +35,7 @@ export default function ProjectModal({ project, onClose, onEnquire }) {
               type="button"
               onClick={onClose}
               aria-label="Close"
-              className="m-3 grid h-11 w-11 shrink-0 place-items-center bg-white text-black hover:bg-blush"
+              className="m-3 grid h-11 w-11 shrink-0 place-items-center bg-white text-black hover:bg-blush focus-visible:outline-offset-[-6px]"
             >
               <X aria-hidden="true" />
             </button>

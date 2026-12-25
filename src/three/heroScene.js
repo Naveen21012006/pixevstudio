@@ -142,6 +142,7 @@ export function createHeroScene({
     current = wanted;
     paintPicture();
     paint(flip.to);
+    // The data on the canvas is for tests, which can't look into the 3D.
     canvas.dataset.title = current.title;
     canvas.dataset.art = current.art;
     canvas.dataset.ink = current.ink;

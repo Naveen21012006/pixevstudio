@@ -42,7 +42,7 @@ const LISTS = [
       'Sites you can edit yourself, with an admin panel',
       'Web apps with login, bookings and a database',
       'WhatsApp and Google Maps built in, and online payments if you need them',
-      'Fast on phones, with free hosting',
+      'Fast on phones, with free hosting for websites',
     ],
   },
 ];
@@ -102,9 +102,7 @@ function FlatWall({ design }) {
             '--share': share,
           }}
         >
-          <div className="shadow-[0_18px_36px_rgb(74_6_19/0.18)]">
-            <Piece design={design} format={format} />
-          </div>
+          <Piece design={design} format={format} />
           <p data-caption className="mt-4 leading-snug lg:h-[4.5rem]">
             <strong className="block font-bold">{name}</strong>
             <span className="text-soft">{use}</span>
@@ -125,7 +123,7 @@ export default function Services({ design }) {
     <section id="services" className="overflow-clip bg-blush py-20 lg:py-28">
       <div className="shell">
         <div className="grid gap-x-16 gap-y-5 lg:grid-cols-[1.1fr_1fr] lg:items-end">
-          <h2 className="heading">One design, every&nbsp;size</h2>
+          <h2 className="heading">One design, every size</h2>
           <p className="max-w-[36rem] text-xl leading-snug">
             This is the design from the top of the page. We draw it once, then fit
             it to every place people will see it.

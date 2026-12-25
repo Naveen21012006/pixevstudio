@@ -181,7 +181,10 @@ export default function SizesTour({ design, onFail }) {
               >
                 <h3 className="heading">{name}</h3>
                 <p className="mt-3 text-lg leading-snug lg:text-xl">{text}</p>
-                <p className="mt-2 font-semibold text-[var(--room-pale)]">{tip}</p>
+                {/* About the picture, which a screen reader can't use. */}
+                <p aria-hidden="true" className="mt-2 font-semibold text-[var(--room-pale)]">
+                  {tip}
+                </p>
               </div>
             ))}
           </div>

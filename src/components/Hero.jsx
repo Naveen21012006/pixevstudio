@@ -173,7 +173,7 @@ export default function Hero({ design, onChange, onEnquire }) {
                     touched.current = true;
                     setFormat(id);
                   }}
-                  className={`choice max-[359px]:!gap-1.5 max-[359px]:!px-2.5 ${format === id ? 'bg-white text-black' : 'hover:bg-[var(--room-deep)]'}`}
+                  className={`choice max-[359px]:!gap-1.5 max-[359px]:!px-2.5 ${format === id ? 'bg-[var(--room-text)] text-[var(--room-deep)]' : 'hover:bg-[var(--room-deep)]'}`}
                 >
                   <FormatIcon id={id} />
                   {FORMATS[id].label}
@@ -208,6 +208,7 @@ export default function Hero({ design, onChange, onEnquire }) {
                   <input
                     type="radio"
                     name="sample"
+                    autoComplete="off"
                     checked={design.art === sample.id}
                     onChange={() => pickSample(sample)}
                   />
@@ -245,7 +246,7 @@ export default function Hero({ design, onChange, onEnquire }) {
             <div
               ref={form}
               onFocus={aboveKeyboard}
-              className="grid grid-cols-[1.4fr_1fr] gap-3 max-[359px]:grid-cols-1 sm:mt-3 sm:grid-cols-[1.4fr_1.2fr_1fr]"
+              className="grid grid-cols-[1.4fr_1fr] gap-3 max-[359px]:grid-cols-1 sm:mt-3 sm:grid-cols-[1.4fr_1.25fr_1fr] lg:max-xl:grid-cols-[1fr_min(10.5rem,40%)_min(6.5rem,25%)] lg:max-xl:gap-2"
             >
               {FIELDS.map(({ key, label, max }) => (
                 <label
@@ -254,9 +255,10 @@ export default function Hero({ design, onChange, onEnquire }) {
                 >
                   <span className="mb-1.5 block">{label}</span>
                   <input
-                    className="field !border-[var(--room-text)]"
+                    className="field !border-[var(--room-text)] lg:max-xl:px-2"
                     type="text"
                     autoComplete="off"
+                    lang={/[\u0B80-\u0BFF]/.test(design[key]) ? 'ta' : undefined}
                     maxLength={max}
                     value={design[key]}
                     enterKeyHint="done"
@@ -284,6 +286,7 @@ export default function Hero({ design, onChange, onEnquire }) {
                     <input
                       type="radio"
                       name="ink"
+                      autoComplete="off"
                       className="peer absolute inset-0 cursor-pointer opacity-0"
                       checked={design.ink === ink.id}
                       onChange={() => {

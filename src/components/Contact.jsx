@@ -30,7 +30,7 @@ const validate = (enquiry) => {
 function FieldError({ id, children }) {
   if (!children) return null;
   return (
-    <p id={id} className="mt-1.5 font-medium leading-snug text-red-deep">
+    <p id={id} role="alert" className="mt-1.5 font-medium leading-snug text-red-deep">
       {children}
     </p>
   );
@@ -56,10 +56,15 @@ export default function Contact({ enquiry, onChange }) {
   // itself (see index.css), set its height here.
   const brief = useRef(null);
   useLayoutEffect(() => {
-    if (CSS.supports('field-sizing', 'content')) return;
+    if (CSS.supports('field-sizing', 'content')) return undefined;
     const box = brief.current;
-    box.style.height = 'auto';
-    box.style.height = `${box.scrollHeight + box.offsetHeight - box.clientHeight}px`;
+    const fit = () => {
+      box.style.height = 'auto';
+      box.style.height = `${box.scrollHeight + box.offsetHeight - box.clientHeight}px`;
+    };
+    fit();
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
   }, [enquiry.brief]);
 
   const edit = (key) => (event) => {
@@ -88,7 +93,7 @@ export default function Contact({ enquiry, onChange }) {
     <section id="contact" className="on-dark bg-red py-20 text-white lg:py-28">
       <div className="shell grid gap-x-16 gap-y-12 lg:grid-cols-[1fr_1.15fr] lg:items-start">
         <div>
-          <h2 className="heading">Tell us what you&apos;re launching</h2>
+          <h2 className="heading lg:max-xl:text-[6vw]">Tell us what you&apos;re launching</h2>
           <p className="mt-6 max-w-[32rem] text-xl leading-snug">
             A college symposium, a local business, a full web app. We reply within
             24 hours with a clear scope and timeline.
@@ -134,6 +139,7 @@ export default function Contact({ enquiry, onChange }) {
                 id="enquiry-name"
                 className="field"
                 type="text"
+                required
                 autoComplete="name"
                 value={enquiry.name}
                 onChange={edit('name')}
@@ -143,7 +149,7 @@ export default function Contact({ enquiry, onChange }) {
               <FieldError id="error-name">{errors.name}</FieldError>
             </div>
 
-            <div className="grid gap-5 sm:grid-cols-[1.5fr_1fr]">
+            <div className="grid gap-5 sm:grid-cols-[1.5fr_1fr] lg:max-xl:grid-cols-1">
               <div>
                 <label htmlFor="enquiry-package" className="mb-1.5 block font-bold leading-tight">
                   Package
@@ -185,6 +191,7 @@ export default function Contact({ enquiry, onChange }) {
                 ref={brief}
                 id="enquiry-brief"
                 className="field"
+                required
                 rows={5}
                 value={enquiry.brief}
                 onChange={edit('brief')}

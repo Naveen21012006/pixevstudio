@@ -10,7 +10,10 @@ const NAV_LINKS = [
 ];
 
 export default function Navbar() {
-  const [open, setOpen] = useState(false);
+  // The menu may have been opened before the script was there, see index.html.
+  const [open, setOpen] = useState(
+    () => globalThis.document?.getElementById('mobile-menu')?.dataset.open === 'true',
+  );
   const header = useRef(null);
   const toggle = useRef(null);
 
@@ -41,7 +44,7 @@ export default function Navbar() {
       className="sticky top-0 z-40 bg-white"
     >
       <div className="shell flex h-[4.5rem] items-center justify-between gap-3 sm:gap-6">
-        <a href="#top" aria-label="Pixev Studio, back to top" className="py-1 max-[359px]:[&_img+img]:hidden">
+        <a href="#top" aria-label="Pixev Studio, back to top" className="min-w-0 py-1 max-[359px]:[&_img+img]:hidden">
           <Wordmark />
         </a>
 

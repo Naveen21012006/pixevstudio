@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { createSpin, createStage, damp } from './stage';
 
-// The studio's mark in 3D. Outlines are measured from public/logo.png, one
+// The studio's mark in 3D. Outlines are measured from design/logo.png, one
 // shape per face. It is put together piece by piece as the steps go by.
 const CENTRE = [965, 750];
 const PARTS = [
@@ -160,6 +160,7 @@ export function createLogoScene({ canvas, onReady, onLost }) {
         spin.yaw + look.x * 0.38 + shown * shown * (3 - 2 * shown) * Math.PI * 2,
         0,
       );
+      // For tests, which can't look into the 3D.
       canvas.dataset.progress = (progress + shown).toFixed(2);
       return (
         turning ||

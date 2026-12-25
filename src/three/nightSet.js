@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { createCubes, seedOf } from './cubes';
 import { createFestoon } from './festoon';
 
-export const CUBE = 0.8; // the size of one cube
+const CUBE = 0.8; // the size of one cube
 export const WALL = -4 * CUBE; // where the back wall stands
 const DIM = 0.34; // the light outside the spotlight
 

@@ -73,7 +73,7 @@ function wrap(widths, space, size, w) {
   return { places, lines: line + 1, widest };
 }
 
-export const lineHeightFor = (text) => (TAMIL.test(text) ? 1.22 : 0.9);
+const lineHeightFor = (text) => (TAMIL.test(text) ? 1.22 : 0.9);
 
 export function fitTitle(rawText, { w, h, wdth }) {
   const text = rawText.trim() || 'Your event';

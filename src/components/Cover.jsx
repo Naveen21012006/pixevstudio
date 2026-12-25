@@ -9,7 +9,8 @@ import { whenNear } from '../lib/whenNear';
 function CoverArt(props) {
   const box = useRef(null);
   const [near, setNear] = useState(false);
-  useEffect(() => whenNear(box.current, '100%', () => setNear(true)), []);
+  // The cover itself: the browser doesn't look inside one that is off the screen (index.css).
+  useEffect(() => whenNear(box.current.closest('.cover'), '100%', () => setNear(true)), []);
   return (
     <span ref={box} className="block h-full" style={{ background: props.ink.art.sky[1] }}>
       {near && <Art {...props} />}
@@ -37,7 +38,7 @@ export default function Cover({ project }) {
   const ink = inkById(project.ink);
   const title = fitTitle(project.name, shape.box);
   const [ax, ay, aw, ah] = shape.art;
-  const u = `calc(100cqw / ${shape.w})`;
+  const u = `calc(100 * var(--cq) / ${shape.w})`;
   return (
     <span
       className="cover"

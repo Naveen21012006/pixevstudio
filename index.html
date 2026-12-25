@@ -29,6 +29,17 @@
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      // Works the menu of the first screen (FirstScreen.jsx) while main.jsx is still on its way.
+      addEventListener('click', ({ target }) => {
+        const menu = document.getElementById('mobile-menu')
+        if (!menu || document.querySelector('main')) return
+        const button = document.querySelector('[aria-controls="mobile-menu"]')
+        const open = button.contains(target) && menu.dataset.open !== 'true'
+        menu.dataset.open = open
+        button.setAttribute('aria-expanded', open)
+      })
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

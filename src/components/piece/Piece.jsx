@@ -59,7 +59,7 @@ export const Piece = memo(function Piece({ design, format }) {
   return (
     <div
       className="piece-box"
-      style={{ aspectRatio: `${w} / ${h}`, '--u': `calc(100cqw / ${w})` }}
+      style={{ aspectRatio: `${w} / ${h}`, '--u': `calc(100 * var(--cq) / ${w})` }}
     >
       <Sheet
         design={design}
@@ -101,7 +101,7 @@ export function LivePiece({ design, format, covered = false }) {
   );
 
   return (
-    <div className="piece-stage" style={{ '--u': '1cqw' }}>
+    <div className="piece-stage" style={{ '--u': 'var(--cq)' }}>
       <Sheet
         live
         sheetRef={sheet}

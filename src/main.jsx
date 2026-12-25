@@ -5,6 +5,10 @@ import '@fontsource-variable/anybody/wdth.css'
 import '@fontsource-variable/anek-tamil/wdth.css'
 import './index.css'
 import App from './App.jsx'
+import { can3D } from './lib/use3D'
+
+// The 3D of the first section, fetched while the page is being put together.
+if (can3D()) import('./three/heroScene').catch(() => {})
 
 const root = createRoot(document.getElementById('root'))
 

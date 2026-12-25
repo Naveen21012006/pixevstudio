@@ -35,7 +35,7 @@ export default function Process() {
   const reachAll = useCallback(() => setReached(Infinity), []);
 
   return (
-    <section id="process" className="on-dark bg-black py-20 text-white lg:py-28">
+    <section id="process" className="on-dark bg-black py-20 text-white lg:py-28 [&_:is(h2,h3)]:[overflow-wrap:break-word]">
       <div className="shell flex flex-col gap-x-16 gap-y-10 lg:grid lg:grid-cols-[1.2fr_1.6fr]">
         <div className="contents lg:sticky lg:top-28 lg:block lg:self-start">
           <div>

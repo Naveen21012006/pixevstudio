@@ -4,8 +4,35 @@
 
 :root {
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --focus: #000;
+  --cq: 1cqw; /* a hundredth of the width of the box that something is drawn in */
+}
+
+/* Browsers from before 2022 don't know cqw. There it is worked out from the screen. */
+@supports not (width: 1cqw) {
+  :root {
+    --cq: calc((min(100vw, 30rem) - 2.5rem) / 100);
+  }
+
+  .wall > li {
+    --cq: calc(var(--ratio) * clamp(17rem, 46vh, 22rem) / 100);
+  }
+
+  @media (min-width: 768px) {
+    .gallery > li {
+      --cq: calc(var(--ratio) * min(0.25vw, 0.23rem));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .studio {
+      --cq: calc((min(100vw, 84rem) - 20.1rem) / 202);
+    }
+
+    .wall > li {
+      --cq: calc(var(--share) * min(0.0074vw, 0.0068rem));
+    }
+  }
 }
 
 @layer base {
@@ -56,6 +83,7 @@
   h1,
   h2,
   h3 {
+    overflow-wrap: anywhere;
     text-wrap: balance;
   }
 
@@ -135,8 +163,10 @@
     transition: text-decoration-color 160ms ease;
   }
 
-  .link:hover {
-    text-decoration-color: currentColor;
+  @media (hover: hover) {
+    .link:hover {
+      text-decoration-color: currentColor;
+    }
   }
 
   /* Buttons carry the cut corner of the PIXEV lettering. The shape sits on a
@@ -202,6 +232,10 @@
     opacity: 1;
   }
 
+  select.field {
+    text-overflow: ellipsis;
+  }
+
   /* Grows with its text, from five lines. Contact.jsx does it for older browsers. */
   @supports (field-sizing: content) {
     textarea.field {
@@ -229,6 +263,19 @@
   }
 }
 
+/* The rupee sign of Anybody sits in a file of 45 KB that nothing else here needs. This one
+   comes from a small file of Anek Tamil, made as tall as Anybody's own. */
+@font-face {
+  font-family: 'Rupee';
+  src: url('@fontsource-variable/anek-tamil/files/anek-tamil-latin-ext-wdth-normal.woff2')
+    format('woff2');
+  font-weight: 100 800;
+  font-stretch: 75% 125%;
+  font-display: swap;
+  size-adjust: 106%;
+  unicode-range: U+20B9;
+}
+
 /* Until Anybody arrives, an ordinary bold face holds its place. Its letters are
    much wider, so it is scaled down to fill the line and not run off the screen. */
 @font-face {
@@ -243,6 +290,10 @@
     local('Helvetica Neue Bold');
   font-weight: 100 900;
   size-adjust: 64%;
+  /* The height of Anybody. Otherwise speed tests count the real headline as a new one. */
+  ascent-override: 140%;
+  descent-override: 53.4%;
+  line-gap-override: 0%;
 }
 
 /* The headline: two lines set to one width. The first is narrow and tall like
@@ -262,7 +313,7 @@
 
 .lockup-wall {
   font-family: 'Anybody Variable', 'Headline stand-in', sans-serif;
-  font-size: 27.6cqw;
+  font-size: calc(27.6 * var(--cq));
   font-stretch: 56%;
   font-weight: 800;
   line-height: 0.86;
@@ -270,7 +321,7 @@
 }
 
 .lockup-web {
-  font-size: 10.05cqw;
+  font-size: calc(10.05 * var(--cq));
   font-stretch: 150%;
   font-weight: 900;
   line-height: 1.08;
@@ -291,6 +342,12 @@
 .cover {
   -webkit-text-size-adjust: none;
   text-size-adjust: none;
+}
+
+/* The browser skips the hundreds of shapes in a drawing that is off the screen. */
+.piece,
+.cover {
+  content-visibility: auto;
 }
 
 .piece-stage {
@@ -321,6 +378,10 @@
 .piece-stage .piece {
   box-shadow: 0 calc(1.6 * var(--u)) calc(5 * var(--u))
     color-mix(in srgb, var(--room-dark, #4a0613) 45%, transparent);
+}
+
+.wall .piece {
+  box-shadow: 0 18px 36px rgb(74 6 19 / 0.18);
 }
 
 .piece > * {
@@ -441,6 +502,7 @@
 .sample-picture {
   display: block;
   height: 100%;
+  contain: size; /* or the drawn canvas keeps the column tall after a tablet is turned */
   outline: 0 solid var(--room-text);
   outline-offset: 3px;
   box-shadow: 0 6px 14px color-mix(in srgb, var(--room-dark) 40%, transparent);
@@ -538,6 +600,7 @@ canvas[data-dragging] {
 /* Dark as well: on phones it shows below the view once the address bar slides away. */
 .tour {
   position: relative;
+  height: 430vh;
   height: 430svh;
   background: rgb(var(--night));
 }
@@ -545,6 +608,7 @@ canvas[data-dragging] {
 .tour-view {
   position: sticky;
   top: 4.5rem;
+  height: calc(100vh - 4.5rem);
   height: calc(100svh - 4.5rem);
   overflow: hidden;
   background: rgb(var(--night));
@@ -848,6 +912,11 @@ canvas[data-dragging] {
 .sheet[open] {
   opacity: 1;
   transform: none;
+}
+
+/* Inside, because behind the window it is too dark to see. */
+.sheet:focus-visible {
+  outline-offset: -3px;
 }
 
 .sheet::backdrop {

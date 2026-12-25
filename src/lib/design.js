@@ -433,5 +433,7 @@ export const FORMATS = {
 // What the browser above a website shows: the name of the page, cut to fit a phone.
 export const pageName = (title) => {
   const name = title.trim() || 'Your website';
-  return name.length > 22 ? `${name.slice(0, 21).trimEnd()}…` : name;
+  // The cut may fall in the middle of an emoji, which is two characters long.
+  const start = name.slice(0, 21).replace(/[\uD800-\uDBFF]$/, '');
+  return name.length > 22 ? `${start.trimEnd()}…` : name;
 };

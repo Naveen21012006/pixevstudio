@@ -119,6 +119,7 @@ export const PRICING_PLANS = {
         'A dashboard, and your own steps for booking or quoting',
         'Connected to a payment gateway or another service',
         'Support for 2 weeks after launch',
+        '2 rounds of changes',
       ],
     },
   ],

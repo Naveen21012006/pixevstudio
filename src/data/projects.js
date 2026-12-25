@@ -22,7 +22,7 @@ export const PROJECTS = [
     client: 'Kongu Engineering Dept. Club',
     year: '2026',
     summary:
-      'One look for the whole event: a site for registration and the schedule, 8 posters, QR standees and Instagram countdowns.',
+      'One look for the whole event: a site for registration and the schedule, 8 posters, a QR standee and a stage banner.',
     deliverables: [
       'A 4-page event website that fits phones',
       'Team registration online, confirmed on WhatsApp',
@@ -44,9 +44,9 @@ export const PROJECTS = [
     sample: true,
     year: '2026',
     summary:
-      'A booking website made for phones. Players see which slots are free, book one and get it confirmed on WhatsApp.',
+      'A booking website made for phones. Players pick a slot, and the booking arrives on WhatsApp.',
     deliverables: [
-      'A screen to pick a free slot',
+      'A screen to pick a slot',
       'Bookings sent to WhatsApp, already filled in',
       'Google Maps and a price list',
       'Free hosting',
@@ -74,7 +74,7 @@ export const PROJECTS = [
       'A light and a dark theme',
     ],
     tools: ['React', 'Tailwind CSS', 'Vercel'],
-    days: '',
+    days: '1 week',
     liveUrl: 'https://finemedialed-eta.vercel.app/',
     image: '/work/finemedia.webp',
     imageTall: '/work/finemedia-tall.webp',

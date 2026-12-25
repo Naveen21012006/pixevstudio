@@ -225,11 +225,11 @@ export function createStage(
 export const damp = (value, target, speed, dt) =>
   value + (target - value) * (1 - Math.exp(-speed * dt));
 
-export function castAll(object, receive = true) {
+export function castAll(object) {
   object.traverse((node) => {
     if (!node.isMesh || node.userData.noShadow) return;
     node.castShadow = true;
-    node.receiveShadow = receive;
+    node.receiveShadow = true;
   });
   return object;
 }

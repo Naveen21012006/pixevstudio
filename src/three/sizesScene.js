@@ -400,6 +400,7 @@ export function createSizesScene({ canvas, design, onReady, onPick, onLost }) {
     );
     pictures.forEach(({ picture, format }) => picture.userData.fit(pictureArea(shown, format)));
     paintCards(shown);
+    // The data on the canvas is for tests, which can't look into the 3D.
     canvas.dataset.title = shown.title;
     canvas.dataset.art = shown.art;
     canvas.dataset.ink = shown.ink;
